@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Segunda Vuelta Regional | Sistema Electoral ODPE PASCO</title>
+    <meta name="description" content="Registro de votos de Segunda Vuelta para Presidencia Regional. Elecciones Regionales 2026 - ODPE Pasco.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=12">
+    <style>
+        .mesa-feedback {
+            margin-top: 0.55rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 10px;
+            animation: feedIn 0.3s cubic-bezier(0.34,1.4,0.64,1);
+        }
+        @keyframes feedIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mesa-feedback.ok {
+            display: flex;
+            background: rgba(22,163,74,0.1);
+            border: 0.5px solid rgba(22,163,74,0.25);
+            color: var(--ok);
+        }
+        .mesa-feedback.err {
+            display: flex;
+            background: rgba(220,38,38,0.1);
+            border: 0.5px solid rgba(220,38,38,0.25);
+            color: var(--err);
+        }
+        .mesa-feedback.loading {
+            display: flex;
+            background: rgba(0, 0, 0, 0.04);
+            border: 0.5px solid var(--border);
+            color: var(--text-2);
+        }
+        .field-input.mesa-ok {
+            border-color: rgba(22,163,74,0.5) !important;
+            background: rgba(22,163,74,0.06) !important;
+            box-shadow: 0 0 0 3px rgba(22,163,74,0.18) !important;
+        }
+        .field-input.mesa-err {
+            border-color: rgba(220,38,38,0.55) !important;
+            background: rgba(220,38,38,0.06) !important;
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.18) !important;
+        }
+        .sv-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: linear-gradient(135deg, rgba(0,113,227,0.12), rgba(175,82,222,0.10));
+            border: 1px solid rgba(0,113,227,0.28);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .sv-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #0071e3;
+            background: rgba(0,113,227,0.12);
+            border: 1px solid rgba(0,113,227,0.3);
+            padding: 0.3rem 0.75rem;
+            border-radius: 99px;
+        }
+        .sv-parties-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .sv-vs {
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: #af52de;
+            background: rgba(175,82,222,0.12);
+            padding: 0.15rem 0.5rem;
+            border-radius: 99px;
+        }
+        .sv-vote-input {
+            width: 100%;
+            max-width: 180px;
+            text-align: center;
+            background: transparent;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1.6rem;
+            font-weight: 800;
+            outline: none;
+            padding: 0.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .sv-vote-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
+        }
+        .sv-vote-input:disabled {
+            opacity: 0.65;
+            background: rgba(0,0,0,0.03);
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+    <a href="dashboard.html" class="navbar-brand-wrap">
+        <img src="img/podemos_peru_logo.jpg" alt="Podemos Perú" class="navbar-logo">
+        <div class="navbar-brand-text">
+            <span class="navbar-brand-main">Sistema Electoral</span>
+            <span class="navbar-brand-sub">Podemos Perú &middot; ODPE Pasco</span>
+        </div>
+    </a>
+    <div class="navbar-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="reportes.html">Reportes</a>
+        <a href="mesas.html">Gestión Mesas</a>
+        <a href="organizaciones.html">Organizaciones</a>
+        <a href="personeros.html">Personeros</a>
+        <a href="index.html">Digitación</a>
+        <a href="segunda_vuelta.html" class="active">Segunda Vuelta</a>
+        <a href="usuarios.html">Usuarios</a>
+    </div>
+    <div class="navbar-user">
+        <span class="nav-user-name" id="navUsername">Usuario</span>
+        <button class="btn-logout" id="btnLogout">Salir</button>
+    </div>
+</nav>
+
+<div class="page">
+
+    <!-- Header -->
+    <p class="page-eyebrow">Módulo Electoral · Segunda Vuelta</p>
+    <h1 class="page-title">Segunda Vuelta — Presidencia Regional</h1>
+    <p class="page-sub">Registro exclusivo para la Presidencia Regional · Elecciones Regionales 2026 · ODPE Pasco</p>
+
+    <div class="sv-banner">
+        <span class="sv-badge">🏆 Solo Presidencia Regional</span>
+        <div class="sv-parties-pill">
+            <span>Partido Frente de la Esperanza 2021</span>
+            <span class="sv-vs">VS</span>
+            <span>Podemos Perú</span>
+        </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps">
+        <div class="step active" id="step1">
+            <span class="step-num">1</span>Identificar Mesa
+        </div>
+        <div class="step" id="step2">
+            <span class="step-num">2</span>Ingresar Votos
+        </div>
+        <div class="step" id="step3">
+            <span class="step-num">3</span>Verificar &amp; Guardar
+        </div>
+    </div>
+
+    <form id="segundaVueltaForm" novalidate>
+
+        <!-- ══ PASO 1: IDENTIFICACIÓN DE MESA ══ -->
+        <div class="section-card">
+            <p class="section-label">Paso 1</p>
+            <h2 class="section-title">
+                <span class="section-title-icon">🗳</span>
+                Identificación de Mesa
+            </h2>
+            <div class="fields-grid">
+                <div class="field-group">
+                    <label class="field-label" for="id_mesa">Número de Mesa</label>
+                    <div style="position:relative;">
+                        <input type="text" class="field-input" id="id_mesa" name="id_mesa"
+                               placeholder="Ej: 068426" required maxlength="10"
+                               autocomplete="off" inputmode="numeric"
+                               style="padding-right:2.5rem;">
+                        <span id="mesaSpinner" style="position:absolute;right:0.9rem;top:50%;transform:translateY(-50%);display:none;">
+                            <span class="spinner" style="width:14px;height:14px;border-width:1.5px;"></span>
+                        </span>
+                    </div>
+                    <div class="mesa-feedback" id="mesaFeedback"></div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="electores_habiles">
+                        Electores Hábiles (Padrón)
+                    </label>
+                    <div style="position:relative;">
+                        <input type="number" class="field-input" id="electores_habiles"
+                               placeholder="Ingrese cantidad (Padrón)"
+                               required min="1" inputmode="numeric"
+                               style="padding-left:2.4rem;color:var(--ok);font-weight:700;">
+                        <span style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none;">&#x1F4CB;</span>
+                    </div>
+                </div>
+
+                <!-- Info del Personero -->
+                <div class="field-group" id="personeroBox" style="display: none; grid-column: 1 / -1; background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.2); border-radius: var(--radius-md); padding: 1rem; margin-top: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div style="font-size: 2rem;">👤</div>
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--success); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.2rem;">
+                                Personero <span id="personeroTipoLabel">Titular</span> Asignado
+                            </div>
+                            <div id="personeroNombreLabel" style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary); line-height: 1.2;"></div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                                DNI: <span id="personeroDniLabel" style="color: var(--text-primary); font-weight: 600;"></span> &nbsp;&middot;&nbsp;
+                                Cel: <span id="personeroCelLabel" style="color: var(--text-primary); font-weight: 600;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mesa-chip" id="mesaChip">
+                <span>✓</span>
+                <span id="mesaChipText">Mesa verificada</span>
+            </div>
+        </div>
+
+        <!-- ══ PASO 2: ESCRUTINIO SEGUNDA VUELTA ══ -->
+        <div class="section-card" id="escrutinioSection" style="display:none;">
+            <p class="section-label">Paso 2</p>
+            <h2 class="section-title">
+                <span class="section-title-icon">📝</span>
+                Escrutinio Segunda Vuelta — Presidencia Regional
+            </h2>
+
+            <!-- Banner de bloqueo cuando ya existe acta -->
+            <div id="alertLockContainer" style="display:none; background:linear-gradient(135deg, rgba(255,159,10,0.2), rgba(220,38,38,0.1)); border:1px solid rgba(255,159,10,0.5); padding:1.25rem; border-radius:12px; margin-bottom:1.5rem; align-items:flex-start; gap:1rem; box-shadow: 0 4px 16px rgba(255,159,10,0.15);">
+                <div style="font-size:2rem; line-height:1;">⚠️</div>
+                <div>
+                    <h4 style="color:#d97706; font-size:1rem; margin-bottom:0.3rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">Atención: Acta de Segunda Vuelta ya registrada</h4>
+                    <p id="alertLockText" style="color:var(--text); font-size:0.9rem; line-height:1.5;">Ya existen datos registrados para esta mesa en Segunda Vuelta. Si necesitas corregirlos, haz clic en <strong>Editar</strong> en el Paso 3.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive" style="overflow-x: auto; margin-bottom: 1rem;">
+                <table class="acta-table" style="width: 100%; border-collapse: collapse; background: rgba(0, 0, 0, 0.03); border: 1px solid var(--border); border-radius: var(--r-lg);">
+                    <thead>
+                        <tr>
+                            <th style="padding: 1rem; border-bottom: 1px solid var(--border); text-align: left; width: 60%;">ORGANIZACIONES POLÍTICAS (SEGUNDA VUELTA)</th>
+                            <th style="padding: 1rem; border-bottom: 1px solid var(--border); text-align: center; border-left: 1px solid var(--border);">PRESIDENCIA REGIONAL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="svPartidosContainer">
+                        <!-- Filas generadas por JS (solo las 2 agrupaciones) -->
+                    </tbody>
+                    <tbody>
+                        <tr style="background: rgba(0, 0, 0, 0.01);">
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">VOTOS EN BLANCO</td>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
+                                <input type="number" class="sv-vote-input other-input" id="sv_votos_blancos" value="0" min="0" inputmode="numeric">
+                            </td>
+                        </tr>
+                        <tr style="background: rgba(0, 0, 0, 0.01);">
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">VOTOS NULOS</td>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
+                                <input type="number" class="sv-vote-input other-input" id="sv_votos_nulos" value="0" min="0" inputmode="numeric">
+                            </td>
+                        </tr>
+                        <tr style="background: rgba(0, 0, 0, 0.01);">
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">VOTOS IMPUGNADOS</td>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
+                                <input type="number" class="sv-vote-input other-input" id="sv_votos_impugnados" value="0" min="0" inputmode="numeric">
+                            </td>
+                        </tr>
+                        <tr style="background: rgba(0, 0, 0, 0.05); font-weight: 800;">
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border);">TOTAL DE VOTOS EMITIDOS</td>
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center; color: var(--accent); font-size: 1.6rem;" id="svSumVotos">0</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">TOTAL DE CIUDADANOS QUE VOTARON</td>
+                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
+                                <input type="number" class="field-input total-votaron-input" id="sv_total_votaron" placeholder="0" required min="0" inputmode="numeric" style="width: 180px; text-align: center; margin: 0 auto; display: block; border-color: rgba(59,130,246,0.5); font-size: 1.5rem; padding: 0.5rem;">
+                                <button type="button" id="btnSvAutoVotaron" style="display:none;background:rgba(0,113,227,0.18);border:0.5px solid rgba(59,130,246,0.45);color:#1d4ed8;padding:0.25rem 0.75rem;border-radius:10px;font-size:0.8rem;font-weight:700;cursor:pointer;margin-top:0.75rem;transition:all 0.2s ease;">⚡ Usar suma (<span id="btnSvAutoVotaronNum">0</span>)</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ══ PASO 3: VALIDACIÓN ══ -->
+        <div class="section-card" id="validacionSection" style="display:none;">
+            <p class="section-label">Paso 3</p>
+            <h2 class="section-title">
+                <span class="section-title-icon">✓</span>
+                Verificación — Segunda Vuelta Regional
+            </h2>
+
+            <div class="validation-box neutral" id="svValBox" style="margin-bottom: 1rem; padding: 0.85rem 1rem; font-size: 0.9rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                    <div>
+                        <strong style="margin-right:0.5rem;">Presidencia Regional (2da Vuelta)</strong>
+                        <span id="svValIcon">⏳</span>
+                        <span id="svValText">Esperando...</span>
+                    </div>
+                    <div style="font-size: 0.82rem;">
+                        Suma: <b id="svValSumVotos">0</b> | Votaron: <b id="svValTxtVotantes">0</b>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnSubmit" disabled>
+                Guardar Acta Segunda Vuelta
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <span id="toastMsg">Guardado</span>
+</div>
+
+<script src="js/auth.js?v=43"></script>
+<script src="js/segunda_vuelta.js?v=1"></script>
+</body>
+</html>

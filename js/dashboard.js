@@ -70,6 +70,18 @@ document.addEventListener('DOMContentLoaded', () => {
             pillColor: 'rgba(50,215,75,0.9)',
             pillBg: 'rgba(50,215,75,0.10)',
             pillBorder: 'rgba(50,215,75,0.3)',
+        },
+        5: {
+            icon: '🏆',
+            pill: 'Segunda Vuelta',
+            title: 'Segunda Vuelta · Presidente Regional',
+            sub: 'Segunda Vuelta Regional 2026 · ODPE Pasco',
+            color: '#e11d48',
+            gradFrom: 'rgba(225,29,72,0.15)',
+            gradTo: 'rgba(225,29,72,0.04)',
+            pillColor: 'rgba(225,29,72,0.95)',
+            pillBg: 'rgba(225,29,72,0.12)',
+            pillBorder: 'rgba(225,29,72,0.3)',
         }
     };
 

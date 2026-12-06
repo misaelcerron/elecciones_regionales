@@ -1,0 +1,408 @@
+/* ═══════════════════════════════════════════════════════════════
+   js/segunda_vuelta.js — Módulo de Segunda Vuelta Regional
+   Solo Presidencia Regional:
+   - Partido Frente de la Esperanza 2021
+   - Podemos Perú
+   ODPE PASCO · Sistema Electoral 2026
+═══════════════════════════════════════════════════════════════ */
+
+'use strict';
+
+const inputMesa         = document.getElementById('id_mesa');
+const inputElect        = document.getElementById('electores_habiles');
+const btnSubmit         = document.getElementById('btnSubmit');
+const mesaChip          = document.getElementById('mesaChip');
+const escrutinioSection = document.getElementById('escrutinioSection');
+const validacionSection = document.getElementById('validacionSection');
+
+let orgsSegundaVuelta = [];
+let mesaValida = false;
+let actaBloqueada = false;
+let toastTimer = null;
+let mesaTimeout = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await cargarOrganizacionesSegundaVuelta();
+    bindMesaLookup();
+    bindInputListeners();
+    document.getElementById('segundaVueltaForm').addEventListener('submit', handleSubmit);
+});
+
+async function cargarOrganizacionesSegundaVuelta() {
+    try {
+        const res = await fetch('api/segunda_vuelta.php?action=organizaciones');
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+            orgsSegundaVuelta = json.data;
+        } else {
+            usarOrganizacionesPorDefecto();
+        }
+    } catch (e) {
+        console.warn('Error cargando organizaciones de segunda vuelta:', e);
+        usarOrganizacionesPorDefecto();
+    }
+    renderPartidosSegundaVuelta();
+}
+
+function usarOrganizacionesPorDefecto() {
+    orgsSegundaVuelta = [
+        { id_partido: 1, nombre: 'Partido Frente de la Esperanza 2021', siglas: 'FE', simbolo_url: null },
+        { id_partido: 2, nombre: 'Podemos Perú', siglas: 'PP', simbolo_url: 'img/podemos_peru_logo.jpg' }
+    ];
+}
+
+function renderPartidosSegundaVuelta() {
+    const cont = document.getElementById('svPartidosContainer');
+    if (!cont) return;
+
+    cont.innerHTML = orgsSegundaVuelta.map(org => {
+        const logoHtml = org.simbolo_url
+            ? `<img src="${esc(org.simbolo_url)}" alt="${esc(org.nombre)}" style="width:46px;height:46px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,0.06);padding:2px;" onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.6rem;\\'>🏛</span>'">`
+            : `<span style="font-size:1.6rem;">🏛</span>`;
+
+        const siglasHtml = org.siglas
+            ? `<span style="font-size:0.72rem;font-weight:700;color:var(--text-2);background:rgba(0,0,0,0.06);padding:0.15rem 0.45rem;border-radius:6px;">${esc(org.siglas)}</span>`
+            : '';
+
+        return `
+        <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;" onmouseover="this.style.background='rgba(0, 0, 0, 0.03)'" onmouseout="this.style.background='transparent'">
+            <td style="padding: 0.85rem 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                    <div style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${logoHtml}</div>
+                    <div>
+                        <div style="font-size: 1rem; font-weight: 800; color: var(--text);">${esc(org.nombre)}</div>
+                        ${siglasHtml}
+                    </div>
+                </div>
+            </td>
+            <td style="padding: 0.75rem; border-left: 1px solid var(--border); text-align: center; vertical-align: middle;">
+                <input type="number" class="sv-vote-input party-input" id="sv_voto_${org.id_partido}" data-partido="${org.id_partido}" value="0" min="0" inputmode="numeric">
+            </td>
+        </tr>`;
+    }).join('');
+
+    bindPartyInputs();
+}
+
+function bindPartyInputs() {
+    document.querySelectorAll('.party-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+            sanitizeInput(inp);
+            validateMath();
+        });
+        inp.addEventListener('focus', function () { this.select(); });
+    });
+}
+
+function bindInputListeners() {
+    document.querySelectorAll('.other-input, #sv_total_votaron').forEach(inp => {
+        inp.addEventListener('input', () => {
+            sanitizeInput(inp);
+            validateMath();
+        });
+        inp.addEventListener('focus', function () { this.select(); });
+    });
+
+    if (inputElect) {
+        inputElect.addEventListener('input', () => {
+            sanitizeInput(inputElect);
+            validateMath();
+        });
+        inputElect.addEventListener('focus', function () { this.select(); });
+    }
+
+    const btnAuto = document.getElementById('btnSvAutoVotaron');
+    if (btnAuto) {
+        btnAuto.addEventListener('click', () => {
+            const sum = calcularSumaTotal();
+            fijarVotantes(sum);
+        });
+    }
+}
+
+function sanitizeInput(inp) {
+    const v = parseInt(inp.value, 10);
+    if (isNaN(v) || v < 0) inp.value = 0;
+}
+
+function bindMesaLookup() {
+    inputMesa.addEventListener('input', () => {
+        clearTimeout(mesaTimeout);
+        const val = inputMesa.value.trim();
+        mesaValida = false;
+        actaBloqueada = false;
+        resetMesaState();
+        inputElect.value = '';
+        mesaChip.classList.remove('visible');
+        escrutinioSection.style.display = 'none';
+        validacionSection.style.display = 'none';
+        updateSteps(1);
+
+        if (val.length >= 4) {
+            setMesaFeedback('loading', '⏳ Verificando mesa...');
+            mesaTimeout = setTimeout(() => validarMesa(val), 600);
+        }
+    });
+}
+
+async function validarMesa(nro) {
+    try {
+        const res = await fetch(`api/segunda_vuelta.php?action=validar_mesa&id_mesa=${encodeURIComponent(nro)}`);
+        const json = await res.json();
+
+        if (json.success && json.data) {
+            const m = json.data;
+            mesaValida = true;
+            inputElect.value = m.electores_habiles > 0 ? m.electores_habiles : '';
+
+            const distParts = [m.distrito, m.provincia, m.departamento].filter(Boolean);
+            const distLabel = distParts.length > 0 ? distParts[0] : '';
+            const localLabel = m.local_votacion ? ` · ${m.local_votacion}` : '';
+            const distritoTag = distLabel ? ` · 📍 ${distLabel}${localLabel}` : '';
+
+            setMesaFeedback('ok', `✓ Mesa ${m.id_mesa} — ${Number(m.electores_habiles).toLocaleString()} electores${distritoTag}`);
+            escrutinioSection.style.display = 'block';
+            validacionSection.style.display = 'block';
+            updateSteps(2);
+
+            // Personero UI
+            const pBox = document.getElementById('personeroBox');
+            if (m.personero_nombre) {
+                document.getElementById('personeroTipoLabel').textContent = m.personero_tipo || 'Titular';
+                document.getElementById('personeroNombreLabel').textContent = m.personero_nombre;
+                document.getElementById('personeroDniLabel').textContent = m.personero_dni;
+                document.getElementById('personeroCelLabel').textContent = m.personero_celular || 'No registrado';
+                pBox.style.display = 'block';
+            } else {
+                pBox.style.display = 'none';
+            }
+
+            // Verificar si ya existe acta de Segunda Vuelta
+            actaBloqueada = !!m.segunda_vuelta_registrada;
+            const alertLock = document.getElementById('alertLockContainer');
+
+            if (actaBloqueada && m.acta_data) {
+                const d = m.acta_data;
+                document.getElementById('sv_total_votaron').value = d.total_votaron;
+                document.getElementById('sv_votos_blancos').value = d.votos_blancos;
+                document.getElementById('sv_votos_nulos').value = d.votos_nulos;
+                document.getElementById('sv_votos_impugnados').value = d.votos_impugnados;
+
+                if (d.resultados) {
+                    for (const [id_partido, votos] of Object.entries(d.resultados)) {
+                        const inp = document.getElementById(`sv_voto_${id_partido}`);
+                        if (inp) inp.value = votos;
+                    }
+                }
+                alertLock.style.display = 'flex';
+            } else {
+                alertLock.style.display = 'none';
+            }
+
+            setInputsDisabled(actaBloqueada);
+            validateMath();
+        } else {
+            mesaValida = false;
+            document.getElementById('personeroBox').style.display = 'none';
+            setMesaFeedback('err', `⚠️ ${json.message || 'Mesa no existe'}`);
+        }
+    } catch (e) {
+        mesaValida = false;
+        document.getElementById('personeroBox').style.display = 'none';
+        setMesaFeedback('err', '⚠️ Error de conexión');
+    }
+}
+
+function setInputsDisabled(disabled) {
+    document.querySelectorAll('#escrutinioSection input').forEach(el => {
+        el.disabled = disabled;
+    });
+    const btnAuto = document.getElementById('btnSvAutoVotaron');
+    if (btnAuto) btnAuto.disabled = disabled;
+}
+
+window.desbloquearSegundaVuelta = function () {
+    actaBloqueada = false;
+    setInputsDisabled(false);
+    document.getElementById('alertLockContainer').style.display = 'none';
+    validateMath();
+    mostrarToast('✏️ Modo edición habilitado para Segunda Vuelta', 'warning');
+};
+
+window.fijarVotantes = function (n) {
+    const inp = document.getElementById('sv_total_votaron');
+    if (inp) {
+        inp.value = n;
+        validateMath();
+        mostrarToast(`✓ "Votaron" fijado en ${n}`, 'success');
+    }
+};
+
+function calcularSumaTotal() {
+    let sumPartidos = 0;
+    document.querySelectorAll('.party-input').forEach(inp => {
+        sumPartidos += parseInt(inp.value, 10) || 0;
+    });
+    const blancos = parseInt(document.getElementById('sv_votos_blancos').value, 10) || 0;
+    const nulos = parseInt(document.getElementById('sv_votos_nulos').value, 10) || 0;
+    const impugnados = parseInt(document.getElementById('sv_votos_impugnados').value, 10) || 0;
+    return sumPartidos + blancos + nulos + impugnados;
+}
+
+function validateMath() {
+    if (!mesaValida) return;
+
+    const electoresHab = parseInt(inputElect.value, 10) || 0;
+    const totalVotaron = parseInt(document.getElementById('sv_total_votaron').value, 10) || 0;
+    const sumaTotalVotos = calcularSumaTotal();
+
+    document.getElementById('svSumVotos').textContent = sumaTotalVotos;
+    document.getElementById('svValSumVotos').textContent = sumaTotalVotos;
+    document.getElementById('svValTxtVotantes').textContent = totalVotaron;
+
+    if (actaBloqueada) {
+        setValBox('ok', '🔒', `Registrada <button type="button" onclick="window.desbloquearSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:2px 10px;margin-left:10px;border:1px solid rgba(255,159,10,0.6);border-radius:12px;background:rgba(255,159,10,0.15);color:#d97706;font-weight:700;">Editar</button>`);
+        btnSubmit.innerHTML = 'Acta Ya Registrada 🔒';
+        btnSubmit.disabled = true;
+        updateSteps(3);
+        return;
+    }
+
+    const btnAuto = document.getElementById('btnSvAutoVotaron');
+    if (btnAuto) {
+        if (sumaTotalVotos > 0 && totalVotaron !== sumaTotalVotos) {
+            btnAuto.style.display = 'inline-block';
+            document.getElementById('btnSvAutoVotaronNum').textContent = sumaTotalVotos;
+        } else {
+            btnAuto.style.display = 'none';
+        }
+    }
+
+    let isValid = false;
+    if (totalVotaron === 0 && sumaTotalVotos === 0) {
+        setValBox('neutral', '⏳', 'Sin datos');
+    } else if (totalVotaron === 0 && sumaTotalVotos > 0) {
+        setValBox('err', '⚠️', `Votos=${sumaTotalVotos}, Votaron=0 <button type="button" onclick="window.fijarVotantes(${sumaTotalVotos})" style="cursor:pointer;font-size:0.75rem;padding:2px 6px;border:1px solid #ccc;border-radius:4px;margin-left:6px;">Usar ${sumaTotalVotos}</button>`);
+    } else if (electoresHab > 0 && totalVotaron > electoresHab) {
+        setValBox('err', '⚠️', `Votaron (${totalVotaron}) > Padrón (${electoresHab})`);
+    } else if (sumaTotalVotos !== totalVotaron) {
+        setValBox('err', '✗', `Descuadre: Suma=${sumaTotalVotos}, Votaron=${totalVotaron}`);
+    } else {
+        setValBox('ok', '✓', 'Cuadre OK — Lista para guardar');
+        isValid = true;
+        updateSteps(3);
+    }
+
+    btnSubmit.innerHTML = 'Guardar Acta Segunda Vuelta';
+    btnSubmit.disabled = !isValid;
+}
+
+function setValBox(state, icon, htmlText) {
+    const box = document.getElementById('svValBox');
+    box.className = 'validation-box ' + (state === 'neutral' ? '' : state);
+    document.getElementById('svValIcon').textContent = icon;
+    document.getElementById('svValText').innerHTML = htmlText;
+}
+
+function updateSteps(activeStep) {
+    for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById(`step${i}`);
+        if (!el) continue;
+        el.classList.toggle('active', i <= activeStep);
+    }
+}
+
+function setMesaFeedback(tipo, texto) {
+    const fb = document.getElementById('mesaFeedback');
+    fb.className = `mesa-feedback ${tipo}`;
+    fb.textContent = texto;
+}
+
+function resetMesaState() {
+    const fb = document.getElementById('mesaFeedback');
+    fb.className = 'mesa-feedback';
+    fb.textContent = '';
+    const pBox = document.getElementById('personeroBox');
+    if (pBox) pBox.style.display = 'none';
+    const alertLock = document.getElementById('alertLockContainer');
+    if (alertLock) alertLock.style.display = 'none';
+
+    document.querySelectorAll('.party-input, .other-input').forEach(inp => {
+        inp.value = 0;
+    });
+    const totInp = document.getElementById('sv_total_votaron');
+    if (totInp) totInp.value = '';
+    setInputsDisabled(false);
+}
+
+async function handleSubmit(e) {
+    e.preventDefault();
+    if (!mesaValida || actaBloqueada) return;
+
+    btnSubmit.disabled = true;
+    const origHtml = btnSubmit.innerHTML;
+    btnSubmit.innerHTML = 'Guardando Acta...';
+
+    const resultados = [];
+    document.querySelectorAll('.party-input').forEach(inp => {
+        resultados.push({
+            id_partido: parseInt(inp.dataset.partido, 10),
+            votos: parseInt(inp.value, 10) || 0
+        });
+    });
+
+    const payload = {
+        action: 'guardar',
+        id_mesa: inputMesa.value.trim(),
+        electores_habiles: parseInt(inputElect.value, 10) || 0,
+        total_votaron: parseInt(document.getElementById('sv_total_votaron').value, 10) || 0,
+        votos_blancos: parseInt(document.getElementById('sv_votos_blancos').value, 10) || 0,
+        votos_nulos: parseInt(document.getElementById('sv_votos_nulos').value, 10) || 0,
+        votos_impugnados: parseInt(document.getElementById('sv_votos_impugnados').value, 10) || 0,
+        resultados
+    };
+
+    try {
+        const res = await fetch('api/segunda_vuelta.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            mostrarToast('✓ Acta de Segunda Vuelta guardada correctamente', 'success');
+            document.getElementById('segundaVueltaForm').reset();
+            inputMesa.value = '';
+            mesaValida = false;
+            actaBloqueada = false;
+            resetMesaState();
+            escrutinioSection.style.display = 'none';
+            validacionSection.style.display = 'none';
+            updateSteps(1);
+        } else {
+            mostrarToast('❌ ' + (data.message || 'Error al guardar'), 'error');
+        }
+    } catch (err) {
+        mostrarToast('❌ Error de red al guardar', 'error');
+    } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = origHtml;
+    }
+}
+
+function mostrarToast(msg, tipo = 'success') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.className = `toast ${tipo} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function esc(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}

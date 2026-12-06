@@ -23,9 +23,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // 2. Control estricto de accesos por ROL:
         // ─────────────────────────────────────────────────────────────
-        // DIGITADOR: SOLO puede ingresar votos (index.html)
+        // DIGITADOR: puede ingresar votos en Digitación (index.html) y Segunda Vuelta (segunda_vuelta.html)
         if (rol === 'DIGITADOR') {
-            if (currentPage !== 'index.html') {
+            if (currentPage !== 'index.html' && currentPage !== 'segunda_vuelta.html') {
                 window.location.href = 'index.html';
                 return;
             }
@@ -74,10 +74,13 @@ function adaptNavbarForRole(rol, currentPage, username) {
     
     if (navLinksContainer) {
         if (rol === 'DIGITADOR') {
-            // Digitador solo ve Digitación
+            // Digitador ve Digitación y Segunda Vuelta
             navLinksContainer.innerHTML = `
-                <a href="index.html" class="active" style="display:flex;align-items:center;gap:0.35rem;">
+                <a href="index.html" class="${currentPage === 'index.html' ? 'active' : ''}" style="display:flex;align-items:center;gap:0.35rem;">
                     <span>✍️</span> Digitación de Votos
+                </a>
+                <a href="segunda_vuelta.html" class="${currentPage === 'segunda_vuelta.html' ? 'active' : ''}" style="display:flex;align-items:center;gap:0.35rem;">
+                    <span>🏆</span> Segunda Vuelta
                 </a>
             `;
         } else if (rol === 'INVITADO') {
@@ -96,6 +99,7 @@ function adaptNavbarForRole(rol, currentPage, username) {
                 <a href="organizaciones.html" class="${currentPage === 'organizaciones.html' ? 'active' : ''}">Organizaciones</a>
                 <a href="personeros.html" class="${currentPage === 'personeros.html' ? 'active' : ''}">Personeros</a>
                 <a href="index.html" class="${currentPage === 'index.html' ? 'active' : ''}">Digitación</a>
+                <a href="segunda_vuelta.html" class="${currentPage === 'segunda_vuelta.html' ? 'active' : ''}">Segunda Vuelta</a>
                 <a href="usuarios.html" class="${currentPage === 'usuarios.html' ? 'active' : ''}">Usuarios</a>
             `;
         }
@@ -120,6 +124,7 @@ function adaptNavbarForRole(rol, currentPage, username) {
         if (rol === 'DIGITADOR') {
             drawerLinksHtml = `
                 <a href="index.html" class="${currentPage === 'index.html' ? 'active' : ''}">✍️ Digitación de Votos</a>
+                <a href="segunda_vuelta.html" class="${currentPage === 'segunda_vuelta.html' ? 'active' : ''}">🏆 Segunda Vuelta</a>
             `;
         } else if (rol === 'INVITADO') {
             drawerLinksHtml = `
@@ -133,6 +138,7 @@ function adaptNavbarForRole(rol, currentPage, username) {
                 <a href="organizaciones.html" class="${currentPage === 'organizaciones.html' ? 'active' : ''}">🏛️ Organizaciones Políticas</a>
                 <a href="personeros.html" class="${currentPage === 'personeros.html' ? 'active' : ''}">👤 Gestión Personeros</a>
                 <a href="index.html" class="${currentPage === 'index.html' ? 'active' : ''}">✍️ Digitación de Actas</a>
+                <a href="segunda_vuelta.html" class="${currentPage === 'segunda_vuelta.html' ? 'active' : ''}">🏆 Segunda Vuelta</a>
                 <a href="usuarios.html" class="${currentPage === 'usuarios.html' ? 'active' : ''}">👥 Gestión de Usuarios</a>
             `;
         }

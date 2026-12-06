@@ -58,6 +58,9 @@ try {
     $kpis['observadas'] = $stmtObservadas->fetch()['observadas'];
 
     // 2. Gráfico: Votos por Partido
+    $segundaVueltaWhere = ($id_tipo_eleccion === 5)
+        ? " WHERE (UPPER(op.nombre) LIKE '%FRENTE DE LA ESPERANZA%' OR UPPER(op.nombre) LIKE '%ESPERANZA 2021%' OR UPPER(op.nombre) LIKE '%PODEMOS%') "
+        : "";
     $sqlPartidos = "
         SELECT op.nombre, op.siglas, op.simbolo_url, op.id_partido, 
                IFNULL(SUM(vr_filt.cantidad_votos), 0) as total_votos
@@ -69,6 +72,7 @@ try {
             " . ($filtersWhere ? " INNER JOIN mesa_sufragio m ON a.id_mesa = m.id_mesa $filtersJoin " : "") . "
             WHERE a.id_tipo_eleccion = :tipo_elec $filtersWhere
         ) vr_filt ON op.id_partido = vr_filt.id_partido
+        $segundaVueltaWhere
         GROUP BY op.id_partido, op.nombre, op.siglas, op.simbolo_url
         ORDER BY total_votos DESC
     ";
