@@ -48,7 +48,7 @@ try {
         // ADMIN     -> Panel principal (dashboard.html)
         $redirect = 'dashboard.html';
         if ($rol === 'DIGITADOR') {
-            $redirect = !empty($_SESSION['id_mesa']) ? 'segunda_vuelta.html' : 'index.html';
+            $redirect = 'segunda_vuelta.html';
         }
 
         echo json_encode([
