@@ -692,8 +692,30 @@
                     </select>
                 </div>
                 <div class="field-group">
-                    <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.35rem;">Funciones del Coordinador Distrital</label>
-                    <textarea id="cdFunciones" rows="4" style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.75rem 0.9rem; color:#0f172a; font-size:0.86rem; line-height:1.5; resize:vertical; outline:none;"></textarea>
+                    <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.45rem;">Funciones Cumplidas en la Coordinación Distrital</label>
+                    <div id="cdFuncionesChecklist" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:0.75rem 0.9rem; display:flex; flex-direction:column; gap:0.5rem; margin-bottom:0.6rem;">
+                        <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.84rem;color:#0f172a;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" class="cd-func-chk" value="Supervisión e instalación de personeros en mesas del distrito" style="margin-top:3px;width:16px;height:16px;accent-color:#16a34a;">
+                            <span>1. Supervisión e instalación de personeros en mesas del distrito</span>
+                        </label>
+                        <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.84rem;color:#0f172a;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" class="cd-func-chk" value="Coordinación directa con Coordinadores de Local de Votación" style="margin-top:3px;width:16px;height:16px;accent-color:#16a34a;">
+                            <span>2. Coordinación directa con Coordinadores de Local de Votación</span>
+                        </label>
+                        <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.84rem;color:#0f172a;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" class="cd-func-chk" value="Verificación y envío oportuno de actas, hojas de conteo y fotos" style="margin-top:3px;width:16px;height:16px;accent-color:#16a34a;">
+                            <span>3. Verificación y envío oportuno de actas, hojas de conteo y fotos</span>
+                        </label>
+                        <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.84rem;color:#0f172a;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" class="cd-func-chk" value="Reporte de incidencias, impugnaciones y actas observadas" style="margin-top:3px;width:16px;height:16px;accent-color:#16a34a;">
+                            <span>4. Reporte de incidencias, impugnaciones y actas observadas</span>
+                        </label>
+                        <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.84rem;color:#0f172a;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" class="cd-func-chk" value="Consolidación y cierre del escrutinio distrital" style="margin-top:3px;width:16px;height:16px;accent-color:#16a34a;">
+                            <span>5. Consolidación y cierre del escrutinio distrital</span>
+                        </label>
+                    </div>
+                    <textarea id="cdFunciones" rows="2" placeholder="Observaciones u otras funciones cumplidas (opcional)..." style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.65rem 0.85rem; color:#0f172a; font-size:0.84rem; line-height:1.45; resize:vertical; outline:none;"></textarea>
                 </div>
                 <div style="margin-top: 1.25rem;">
                     <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: none; border-radius: 12px; font-weight: 800; font-size: 0.95rem;">
@@ -710,7 +732,7 @@
 </div>
 <script src="js/auth.js?v=54"></script>
 <script src="js/personeros.js?v=68"></script>
-<script src="js/coordinadores_distritales.js?v=4"></script>
+<script src="js/coordinadores_distritales.js?v=5"></script>
 
 
 <!-- ════ FOOTER PREMIUM ════ -->

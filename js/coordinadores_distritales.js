@@ -109,8 +109,12 @@
         }
 
         tbody.innerHTML = filtrados.map((c, idx) => {
-            const funcs = (c.funciones || FUNCIONES_POR_DEFECTO).split('\n').filter(Boolean);
-            const funcsHtml = funcs.map(f => `<div style="margin-bottom:2px;">• ${esc(f)}</div>`).join('');
+            const funcs = (c.funciones || '').split('\n').filter(Boolean);
+            const cumplidasCount = funcs.filter(f => f.startsWith('✓ ')).length;
+            const badgeCumpl = funcs.length > 0
+                ? `<div style="margin-bottom:4px;"><span style="display:inline-block;padding:0.15rem 0.5rem;border-radius:99px;background:rgba(22,163,74,0.12);color:#15803d;font-weight:800;font-size:0.72rem;">✅ ${cumplidasCount}/5 cumplidas</span></div>`
+                : `<span style="color:#94a3b8;font-size:0.76rem;">Sin registrar</span>`;
+            const funcsHtml = funcs.map(f => `<div style="margin-bottom:2px;">${esc(f)}</div>`).join('');
             return `
                 <tr style="color:#0f172a;background:#ffffff;">
                     <td style="color:#475569;">${idx + 1}</td>
@@ -118,7 +122,7 @@
                     <td style="color:#0f172a;"><strong>${esc(c.nombres_apellidos)}</strong></td>
                     <td style="color:#334155;">${esc(c.dni)}</td>
                     <td style="color:#334155;">${esc(c.celular || '—')}</td>
-                    <td style="font-size:0.76rem;color:#334155;max-width:320px;">${funcsHtml}</td>
+                    <td style="font-size:0.76rem;color:#334155;max-width:340px;">${badgeCumpl}${funcsHtml}</td>
                     <td style="font-size:0.78rem;color:#475569;">${c.total_locales || 0} locales · ${c.total_mesas || 0} mesas</td>
                     <td>
                         <div style="display:flex;gap:0.35rem;">
@@ -139,7 +143,16 @@
         document.getElementById('cdDni').value = coord ? coord.dni : '';
         document.getElementById('cdCelular').value = coord ? (coord.celular || '') : '';
         document.getElementById('cdDistrito').value = coord ? coord.distrito : '';
-        document.getElementById('cdFunciones').value = (coord && coord.funciones) ? coord.funciones : FUNCIONES_POR_DEFECTO;
+
+        const savedLines = coord && coord.funciones ? coord.funciones.split('\n').map(s => s.trim()).filter(Boolean) : [];
+        const chks = document.querySelectorAll('.cd-func-chk');
+        const chkValues = Array.from(chks).map(ch => ch.value);
+        chks.forEach(ch => {
+            ch.checked = savedLines.some(line => line.replace(/^✓\s*/, '') === ch.value);
+        });
+        const extras = savedLines.filter(line => !chkValues.includes(line.replace(/^✓\s*/, '')));
+        document.getElementById('cdFunciones').value = extras.join('\n');
+
         formModal.classList.add('open');
         formModal.style.display = 'flex';
     }
@@ -167,13 +180,18 @@
     async function guardarCoordDistrital(e) {
         e.preventDefault();
         const id = document.getElementById('cdId').value;
+        const checkedFuncs = Array.from(document.querySelectorAll('.cd-func-chk:checked'))
+            .map(ch => '✓ ' + ch.value);
+        const extraObs = document.getElementById('cdFunciones').value.trim();
+        if (extraObs) checkedFuncs.push(extraObs);
+
         const payload = {
             id_coord_distrital: id ? parseInt(id, 10) : 0,
             nombres_apellidos: document.getElementById('cdNombres').value.trim(),
             dni: document.getElementById('cdDni').value.trim(),
             celular: document.getElementById('cdCelular').value.trim(),
             distrito: document.getElementById('cdDistrito').value,
-            funciones: document.getElementById('cdFunciones').value.trim()
+            funciones: checkedFuncs.join('\n')
         };
 
         try {
