@@ -18,6 +18,7 @@ const validacionSection = document.getElementById('validacionSection');
 let orgsSegundaVuelta = [];
 let mesaValida = false;
 let actaBloqueada = false;
+let totalVotaronManual = false;
 let toastTimer = null;
 let mesaTimeout = null;
 
@@ -151,13 +152,23 @@ function bindStepButtons() {
 }
 
 function bindInputListeners() {
-    document.querySelectorAll('.other-input, #sv_total_votaron').forEach(inp => {
+    document.querySelectorAll('.other-input').forEach(inp => {
         inp.addEventListener('input', () => {
             sanitizeInput(inp);
             validateMath();
         });
         inp.addEventListener('focus', function () { this.select(); });
     });
+
+    const totVotInp = document.getElementById('sv_total_votaron');
+    if (totVotInp) {
+        totVotInp.addEventListener('input', () => {
+            totalVotaronManual = true;
+            sanitizeInput(totVotInp);
+            validateMath();
+        });
+        totVotInp.addEventListener('focus', function () { this.select(); });
+    }
 
     if (inputElect) {
         inputElect.addEventListener('input', () => {
@@ -333,6 +344,7 @@ window.verificarSegundaVuelta = async function () {
 window.fijarVotantes = function (n) {
     const inp = document.getElementById('sv_total_votaron');
     if (inp) {
+        totalVotaronManual = false;
         inp.value = n;
         validateMath();
         mostrarToast(`✓ "Votaron" fijado en ${n}`, 'success');
@@ -354,8 +366,14 @@ function validateMath() {
     if (!mesaValida) return;
 
     const electoresHab = parseInt(inputElect.value, 10) || 0;
-    const totalVotaron = parseInt(document.getElementById('sv_total_votaron').value, 10) || 0;
+    const totInp = document.getElementById('sv_total_votaron');
     const sumaTotalVotos = calcularSumaTotal();
+
+    if (!actaBloqueada && !totalVotaronManual && totInp) {
+        totInp.value = sumaTotalVotos > 0 ? sumaTotalVotos : '';
+    }
+
+    const totalVotaron = parseInt(totInp?.value, 10) || 0;
 
     document.getElementById('svSumVotos').textContent = sumaTotalVotos;
     document.getElementById('svValSumVotos').textContent = sumaTotalVotos;
@@ -440,6 +458,7 @@ function resetMesaState() {
     });
     const totInp = document.getElementById('sv_total_votaron');
     if (totInp) totInp.value = '';
+    totalVotaronManual = false;
     if (window.EvidenciaActas) window.EvidenciaActas.reset();
     setInputsDisabled(false);
 }
