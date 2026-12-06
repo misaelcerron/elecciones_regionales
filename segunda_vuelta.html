@@ -831,6 +831,26 @@
         </div>
 
     </form>
+
+    <!-- PANEL DE ADMINISTRACIÓN (SOLO ADMIN) -->
+    <div id="adminPanel" style="display: none; margin-top: 2rem; background: #fef2f2; border: 1px solid rgba(220,38,38,0.28); border-radius: 20px; padding: 1.5rem; box-shadow: 0 8px 24px rgba(220,38,38,0.06);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #dc2626; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <span>⚠️</span> Zona de Peligro (Solo Administrador)
+                </h3>
+                <p style="font-size: 0.85rem; color: #7f1d1d;">Reinicia únicamente los votos de Segunda Vuelta o limpia todo el proceso electoral desde cero.</p>
+            </div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                <button type="button" id="btnReiniciarSegundaVuelta" style="background: #fff7ed; color: #c2410c; border: 1px solid rgba(234,88,12,0.4); padding: 0.7rem 1.1rem; border-radius: 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;">
+                    🔄 Reiniciar Segunda Vuelta
+                </button>
+                <button type="button" id="btnLimpiarTodo" style="background: #dc2626; color: #ffffff; border: none; padding: 0.7rem 1.1rem; border-radius: 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;">
+                    🗑️ Limpiar Todo el Proceso
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Toast -->
@@ -840,6 +860,6 @@
 
 <script src="js/auth.js?v=45"></script>
 <script src="js/evidencia.js?v=2"></script>
-<script src="js/segunda_vuelta.js?v=4"></script>
+<script src="js/segunda_vuelta.js?v=5"></script>
 </body>
 </html>

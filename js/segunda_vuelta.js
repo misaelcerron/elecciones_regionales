@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindMesaLookup();
     bindInputListeners();
     bindStepButtons();
+    bindAdminResetButtons();
     document.getElementById('segundaVueltaForm').addEventListener('submit', handleSubmit);
 
     if (window.CURRENT_USER && window.CURRENT_USER.id_mesa) {
@@ -517,4 +518,57 @@ function esc(str) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+}
+
+function bindAdminResetButtons() {
+    const btnSV = document.getElementById('btnReiniciarSegundaVuelta');
+    const btnTodo = document.getElementById('btnLimpiarTodo');
+    if (btnSV) {
+        btnSV.addEventListener('click', () => ejecutarLimpieza('segunda_vuelta', btnSV, '🔄 Reiniciar Segunda Vuelta'));
+    }
+    if (btnTodo) {
+        btnTodo.addEventListener('click', () => ejecutarLimpieza('todo', btnTodo, '🗑️ Limpiar Todo el Proceso'));
+    }
+}
+
+async function ejecutarLimpieza(modo, btn, origLabel) {
+    if ((window.CURRENT_USER?.rol || '').toUpperCase() !== 'ADMIN') {
+        alert('⛔ Acceso denegado. Solo el Administrador puede realizar esta acción.');
+        return;
+    }
+
+    const titulo = modo === 'segunda_vuelta'
+        ? 'Esta acción eliminará todas las actas, votos y fotos de SEGUNDA VUELTA.'
+        : 'Esta acción eliminará de forma irreversible TODAS las actas, votos y fotos de TODO el proceso electoral.';
+
+    const confirmacion = prompt(`⚠️ ZONA DE PELIGRO\n\n${titulo}\n\nPara confirmar, escribe la palabra CONFIRMAR en mayúsculas:`);
+    if (confirmacion !== 'CONFIRMAR') {
+        if (confirmacion !== null) alert('Operación cancelada. Palabra incorrecta.');
+        return;
+    }
+
+    if (!confirm('¿Estás absolutamente seguro de continuar?')) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Limpiando...';
+
+    try {
+        const res = await fetch('api/limpiar_proceso.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ modo })
+        });
+        const json = await res.json();
+        if (json.success) {
+            alert('✅ ' + json.message);
+            window.location.reload();
+        } else {
+            alert('❌ Error: ' + (json.message || 'No se pudo limpiar.'));
+        }
+    } catch (e) {
+        alert('❌ Error de red: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+    }
 }
