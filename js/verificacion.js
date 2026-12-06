@@ -91,12 +91,29 @@ window.abrirComparacion = async function (idActa) {
         document.getElementById('modalSub').textContent = `${d.distrito || ''} ${d.local_votacion ? '· ' + d.local_votacion : ''} · Padrón: ${d.electores_habiles || 0}`;
 
         const pCont = document.getElementById('modalPartidosList');
-        pCont.innerHTML = (d.resultados || []).map(r => `
+        pCont.innerHTML = (d.resultados || []).map(r => {
+            let logoUrl = r.simbolo_url;
+            if (!logoUrl && (r.nombre || '').toUpperCase().includes('PODEMOS')) {
+                logoUrl = 'img/podemos_peru_logo.jpg';
+            }
+            const logoHtml = logoUrl
+                ? `<img src="${esc(logoUrl)}" alt="${esc(r.nombre)}" style="width:38px;height:38px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;" onerror="this.outerHTML='<span style=\\'font-size:1.4rem;\\'>🏛</span>'">`
+                : `<span style="width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;background:#fff;border:1px solid #e2e8f0;border-radius:8px;flex-shrink:0;">🏛</span>`;
+            const siglasHtml = r.siglas
+                ? `<span style="font-size:0.68rem;font-weight:800;color:#2563eb;background:rgba(37,99,235,0.1);padding:0.1rem 0.4rem;border-radius:5px;margin-left:0.35rem;">${esc(r.siglas)}</span>`
+                : '';
+
+            return `
             <div class="vote-row">
-                <span style="font-weight:700;font-size:0.86rem;">${esc(r.nombre)}</span>
+                <div style="display:flex;align-items:center;gap:0.65rem;min-width:0;flex:1;">
+                    ${logoHtml}
+                    <div style="min-width:0;">
+                        <span style="font-weight:800;font-size:0.88rem;color:#0f172a;">${esc(r.nombre)}</span>${siglasHtml}
+                    </div>
+                </div>
                 <input type="number" class="vote-inp ed-partido" data-partido="${r.id_partido}" value="${r.cantidad_votos}" min="0">
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
 
         pCont.querySelectorAll('.ed-partido').forEach(inp => inp.addEventListener('input', recalcularSuma));
 
