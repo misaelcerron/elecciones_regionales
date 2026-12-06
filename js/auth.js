@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (currentPage === 'dashboard.html' && window.location.search.includes('vivo=1')) {
         window.CURRENT_USER = { authenticated: false, rol: 'INVITADO', username: 'En Vivo', vivo: true };
         adaptNavbarForRole('INVITADO', currentPage, 'En Vivo');
+        const btnLogout = document.getElementById('btnLogout');
+        if (btnLogout) btnLogout.style.display = 'none';
         return;
     }
 
