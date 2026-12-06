@@ -316,9 +316,10 @@
             btnCam.addEventListener('click', () => abrirCamara(key));
             btnRemove.addEventListener('click', () => limpiarSlot(key));
 
-            fileInput.addEventListener('change', (e) => {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
+            fileInput.addEventListener('change', async (e) => {
+                const rawFile = e.target.files && e.target.files[0];
+                if (!rawFile) return;
+                const file = await comprimirImagen(rawFile, 1600, 0.88);
                 state[key].file = file;
                 state[key].existingUrl = null;
                 actualizarPreview(key);
@@ -358,6 +359,45 @@
                 </div>
             </div>
         `;
+    }
+
+    async function comprimirImagen(file, maxDim = 1600, quality = 0.88) {
+        if (!file || !file.type.startsWith('image/')) return file;
+        return new Promise((resolve) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                URL.revokeObjectURL(url);
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+                    } else {
+                        resolve(file);
+                    }
+                }, 'image/jpeg', quality);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                resolve(file);
+            };
+            img.src = url;
+        });
     }
 
     function getPreviewSrc(key) {

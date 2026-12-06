@@ -142,7 +142,7 @@ function detalleActa() {
             FROM voto_resultado vr
             INNER JOIN organizacion_politica op ON vr.id_partido = op.id_partido
             WHERE vr.id_acta = ?
-            ORDER BY vr.id_partido ASC
+            ORDER BY CASE WHEN UPPER(op.nombre) LIKE '%PODEMOS%' THEN 0 ELSE 1 END, vr.id_partido ASC
         ";
         $stmtRes = $pdo->prepare($sqlRes);
         $stmtRes->execute([$id_acta]);

@@ -23,6 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+if (empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    http_response_code(413);
+    echo json_encode(['success' => false, 'message' => 'Las imágenes superan el tamaño máximo permitido por el servidor.']);
+    exit;
+}
+
 define('EVIDENCIA_DIR', dirname(__DIR__) . '/uploads/actas/');
 define('EVIDENCIA_URL', 'uploads/actas/');
 define('MAX_EVIDENCIA_SIZE', 8 * 1024 * 1024); // 8 MB
