@@ -68,8 +68,8 @@
                 distritosList = json.data || [];
                 const sel = document.getElementById('cdDistrito');
                 if (sel) {
-                    sel.innerHTML = '<option value="">Seleccione un distrito...</option>' +
-                        distritosList.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+                    sel.innerHTML = '<option value="" style="color:#0f172a;background:#ffffff;">Seleccione un distrito...</option>' +
+                        distritosList.map(d => `<option value="${esc(d)}" style="color:#0f172a;background:#ffffff;">${esc(d)}</option>`).join('');
                 }
             }
         } catch (e) {}
