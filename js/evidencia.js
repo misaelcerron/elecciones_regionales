@@ -21,11 +21,11 @@
         style.textContent = `
             .escrutinio-layout {
                 display: grid;
-                grid-template-columns: minmax(0, 1fr) 320px;
-                gap: 1.25rem;
+                grid-template-columns: minmax(0, 1fr) 400px;
+                gap: 1.35rem;
                 align-items: start;
             }
-            @media (max-width: 920px) {
+            @media (max-width: 960px) {
                 .escrutinio-layout { grid-template-columns: 1fr; }
             }
             .evidencia-panel {
@@ -99,25 +99,41 @@
             }
             .evidencia-preview {
                 width: 100%;
-                height: 140px;
-                border-radius: 10px;
+                height: 230px;
+                border-radius: 12px;
                 border: 1.5px dashed #cbd5e1;
-                background: #f8fafc;
+                background: #ffffff;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
-                margin-bottom: 0.65rem;
+                margin-bottom: 0.7rem;
                 cursor: pointer;
                 position: relative;
-                transition: border-color 0.2s;
+                transition: border-color 0.2s, box-shadow 0.2s;
             }
-            .evidencia-preview:hover { border-color: #2563eb; }
+            .evidencia-preview:hover {
+                border-color: #2563eb;
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+            }
             .evidencia-preview img {
                 width: 100%;
                 height: 100%;
-                object-fit: cover;
+                object-fit: contain;
+                background: #ffffff;
+            }
+            .evidencia-zoom-pill {
+                position: absolute;
+                bottom: 8px;
+                right: 8px;
+                background: rgba(15, 23, 42, 0.78);
+                color: #ffffff;
+                font-size: 0.7rem;
+                font-weight: 700;
+                padding: 0.25rem 0.6rem;
+                border-radius: 99px;
+                pointer-events: none;
             }
             .evidencia-empty-text {
                 font-size: 0.76rem;
@@ -174,23 +190,30 @@
             .ev-modal {
                 background: #ffffff;
                 border-radius: 18px;
-                max-width: 560px;
-                width: 100%;
+                max-width: 860px;
+                width: 96%;
                 padding: 1.25rem;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            }
+            .ev-camera-wrap {
+                position: relative;
+                background: #000;
+                border-radius: 12px;
+                overflow: hidden;
             }
             .ev-modal video {
                 width: 100%;
-                border-radius: 12px;
+                display: block;
+                max-height: 66vh;
+                object-fit: contain;
                 background: #000;
-                max-height: 380px;
-                object-fit: cover;
             }
             .ev-lightbox-img {
                 width: 100%;
-                max-height: 75vh;
+                max-height: 82vh;
                 object-fit: contain;
                 border-radius: 12px;
+                background: #f8fafc;
             }
         `;
         document.head.appendChild(style);
@@ -207,11 +230,19 @@
                         <strong id="evCameraTitle" style="font-size:1rem;color:#0f172a;">📷 Capturar Foto</strong>
                         <button type="button" id="evCameraClose" class="ev-btn" style="padding:0.3rem 0.65rem;">✕</button>
                     </div>
-                    <video id="evCameraVideo" autoplay playsinline></video>
+                    <div class="ev-camera-wrap">
+                        <video id="evCameraVideo" autoplay playsinline></video>
+                    </div>
                     <canvas id="evCameraCanvas" style="display:none;"></canvas>
-                    <div style="display:flex;gap:0.65rem;margin-top:0.9rem;">
-                        <button type="button" id="evCameraSnap" class="ev-btn primary" style="flex:1;padding:0.75rem;font-size:0.9rem;">📸 Tomar Foto</button>
-                        <button type="button" id="evCameraCancel" class="ev-btn" style="padding:0.75rem 1rem;">Cancelar</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;margin-top:0.85rem;">
+                        <label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.82rem;font-weight:700;color:#334155;cursor:pointer;">
+                            <input type="checkbox" id="evDocEnhance" checked style="width:16px;height:16px;accent-color:#2563eb;">
+                            ✨ Modo Documento (Más nitidez y contraste)
+                        </label>
+                        <div style="display:flex;gap:0.6rem;flex:1;justify-content:flex-end;">
+                            <button type="button" id="evCameraSnap" class="ev-btn primary" style="padding:0.75rem 1.35rem;font-size:0.92rem;">📸 Tomar Foto HD</button>
+                            <button type="button" id="evCameraCancel" class="ev-btn" style="padding:0.75rem 1rem;">Cancelar</button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -227,10 +258,13 @@
             lbModal.id = 'evLightboxModal';
             lbModal.className = 'ev-modal-backdrop';
             lbModal.innerHTML = `
-                <div class="ev-modal" style="max-width:760px;">
+                <div class="ev-modal" style="max-width:960px;width:96%;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                        <strong id="evLightboxTitle" style="font-size:0.95rem;color:#0f172a;">Vista Previa</strong>
-                        <button type="button" id="evLightboxClose" class="ev-btn" style="padding:0.3rem 0.65rem;">✕ Cerrar</button>
+                        <strong id="evLightboxTitle" style="font-size:1rem;color:#0f172a;">Vista Previa</strong>
+                        <div style="display:flex;gap:0.5rem;">
+                            <a id="evLightboxFullLink" href="#" target="_blank" class="ev-btn primary" style="text-decoration:none;padding:0.35rem 0.75rem;">🔍 Abrir tamaño completo</a>
+                            <button type="button" id="evLightboxClose" class="ev-btn" style="padding:0.35rem 0.75rem;">✕ Cerrar</button>
+                        </div>
                     </div>
                     <img id="evLightboxImg" class="ev-lightbox-img" src="" alt="Evidencia">
                 </div>
@@ -291,6 +325,8 @@
                 }
                 document.getElementById('evLightboxTitle').textContent = key === 'hoja_conteo' ? 'Foto: Hoja de Conteo' : 'Foto: Acta Electoral';
                 document.getElementById('evLightboxImg').src = src;
+                const fullLink = document.getElementById('evLightboxFullLink');
+                if (fullLink) fullLink.href = src;
                 document.getElementById('evLightboxModal').classList.add('open');
             });
         });
@@ -331,7 +367,7 @@
 
         const src = getPreviewSrc(key);
         if (src) {
-            preview.innerHTML = `<img src="${src}" alt="${key}">`;
+            preview.innerHTML = `<img src="${src}" alt="${key}"><span class="evidencia-zoom-pill">🔍 Ampliar</span>`;
             badge.textContent = '✓ Adjunta';
             badge.classList.add('ok');
             btnDel.style.display = 'inline-flex';
@@ -366,7 +402,11 @@
 
         try {
             mediaStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment' },
+                video: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
                 audio: false
             });
             video.srcObject = mediaStream;
@@ -391,9 +431,15 @@
         if (!activeCameraTarget) return;
         const video = document.getElementById('evCameraVideo');
         const canvas = document.getElementById('evCameraCanvas');
-        canvas.width = video.videoWidth || 1280;
-        canvas.height = video.videoHeight || 720;
+        canvas.width = video.videoWidth || 1920;
+        canvas.height = video.videoHeight || 1080;
         const ctx = canvas.getContext('2d');
+        const enhance = document.getElementById('evDocEnhance')?.checked;
+        if (enhance) {
+            ctx.filter = 'contrast(1.16) brightness(1.05) saturate(1.05)';
+        } else {
+            ctx.filter = 'none';
+        }
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
         const targetKey = activeCameraTarget;
@@ -405,7 +451,7 @@
                 actualizarPreview(targetKey);
             }
             cerrarCamara();
-        }, 'image/jpeg', 0.9);
+        }, 'image/jpeg', 0.95);
     }
 
     function setExistentes(fotoHoja, fotoActa) {
