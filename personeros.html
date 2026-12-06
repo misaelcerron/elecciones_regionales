@@ -617,41 +617,41 @@
 
 <!-- Modal Coordinadores Distritales -->
 <div class="modal-overlay" id="modalCoordDistritales">
-    <div class="modal" style="max-width: 1050px; width: 95%;">
-        <div class="modal-header">
+    <div class="modal" style="max-width: 1080px; width: 95%; background: #ffffff !important; color: #0f172a !important; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 24px 60px rgba(15,23,42,0.22);">
+        <div class="modal-header" style="border-bottom: 1px solid #e2e8f0; padding: 1.15rem 1.5rem;">
             <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
-                <h2>🏛️ Coordinadores Distritales</h2>
-                <button class="btn-primary" id="btnNewCoordDistrital" style="background: rgba(22, 163, 74, 0.15); border: 1px solid rgba(22, 163, 74, 0.4); color: #16a34a; padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                <h2 style="color: #0f172a !important; font-weight: 800; margin: 0;">🏛️ Coordinadores Distritales</h2>
+                <button class="btn-primary" id="btnNewCoordDistrital" style="background: #16a34a; border: none; color: #ffffff; padding: 0.45rem 0.9rem; font-size: 0.85rem;">
                     ➕ Nuevo Coordinador Distrital
                 </button>
             </div>
-            <button class="modal-close" id="btnCloseCoordDistritales">&times;</button>
+            <button class="modal-close" id="btnCloseCoordDistritales" style="color: #0f172a !important; background: #f1f5f9 !important; border: 1px solid #cbd5e1;">&times;</button>
         </div>
 
-        <div style="padding: 0.85rem 1.5rem; background: rgba(14, 165, 233, 0.07); border-bottom: 1px solid var(--border); font-size: 0.8rem; color: #0f172a;">
-            <strong style="color:#0369a1;">📌 Funciones principales del Coordinador Distrital:</strong>
+        <div style="padding: 0.9rem 1.5rem; background: #eff6ff; border-bottom: 1px solid #dbeafe; font-size: 0.82rem; color: #1e293b;">
+            <strong style="color:#1d4ed8;">📌 Funciones principales del Coordinador Distrital:</strong>
             <span style="color:#334155;">1) Supervisar la instalación y cobertura de personeros en todas las mesas del distrito · 2) Coordinar con los Coordinadores de Local · 3) Verificar el envío oportuno de actas, hojas de conteo y fotos · 4) Reportar incidencias e impugnaciones.</span>
         </div>
 
-        <div style="display: flex; gap: 0.75rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center;">
-            <input type="text" id="searchCoordDistrital" placeholder="Buscar por nombre, DNI o distrito..." class="field-input" style="max-width: 300px; flex: 1;">
-            <button class="btn-primary" id="btnExportCoordDistExcel" style="background: rgba(22, 163, 74, 0.15); border: 1px solid rgba(22, 163, 74, 0.4); color: #16a34a; padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+        <div style="display: flex; gap: 0.75rem; padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; align-items: center; background: #ffffff;">
+            <input type="text" id="searchCoordDistrital" placeholder="Buscar por nombre, DNI o distrito..." style="max-width: 320px; flex: 1; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.55rem 0.85rem; color: #0f172a; font-size: 0.88rem; outline: none;">
+            <button class="btn-primary" id="btnExportCoordDistExcel" style="background: #16a34a; border: none; color: #ffffff; padding: 0.5rem 0.95rem; font-size: 0.85rem;">
                 <span>📊</span> Exportar Excel
             </button>
         </div>
 
-        <div class="table-container" style="max-height: 460px; overflow-y: auto; padding: 1rem;">
-            <table class="data-table">
+        <div class="table-container" style="max-height: 460px; overflow-y: auto; padding: 1rem; background: #ffffff;">
+            <table class="data-table" style="color: #0f172a;">
                 <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>DISTRITO</th>
-                        <th>COORDINADOR DISTRITAL</th>
-                        <th>DNI</th>
-                        <th>CELULAR</th>
-                        <th>FUNCIONES ASIGNADAS</th>
-                        <th>COBERTURA</th>
-                        <th>ACCIONES</th>
+                    <tr style="background: #f8fafc;">
+                        <th style="color:#475569 !important;">#</th>
+                        <th style="color:#475569 !important;">DISTRITO</th>
+                        <th style="color:#475569 !important;">COORDINADOR DISTRITAL</th>
+                        <th style="color:#475569 !important;">DNI</th>
+                        <th style="color:#475569 !important;">CELULAR</th>
+                        <th style="color:#475569 !important;">FUNCIONES ASIGNADAS</th>
+                        <th style="color:#475569 !important;">COBERTURA</th>
+                        <th style="color:#475569 !important;">ACCIONES</th>
                     </tr>
                 </thead>
                 <tbody id="tableCoordDistritales"></tbody>
@@ -662,40 +662,40 @@
 
 <!-- Modal Crear/Editar Coordinador Distrital -->
 <div class="modal-overlay" id="modalCoordDistritalForm">
-    <div class="modal" style="max-width: 560px;">
-        <div class="modal-header">
-            <h2 class="modal-title" id="titleCoordDistForm">Nuevo Coordinador Distrital</h2>
-            <button class="modal-close" id="btnCancelCoordDistrital">✕</button>
+    <div class="modal" style="max-width: 560px; width: 95%; background: #ffffff !important; color: #0f172a !important; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 24px 60px rgba(15,23,42,0.25);">
+        <div class="modal-header" style="border-bottom: 1px solid #e2e8f0; padding: 1.15rem 1.5rem;">
+            <h2 class="modal-title" id="titleCoordDistForm" style="color: #0f172a !important; font-weight: 800; margin: 0;">Nuevo Coordinador Distrital</h2>
+            <button class="modal-close" id="btnCancelCoordDistrital" style="color: #0f172a !important; background: #f1f5f9 !important; border: 1px solid #cbd5e1;">✕</button>
         </div>
-        <div class="modal-body" style="padding: 1.5rem;">
+        <div class="modal-body" style="padding: 1.5rem; background: #ffffff;">
             <form id="formCoordDistrital">
                 <input type="hidden" id="cdId">
-                <div class="field-group">
-                    <label class="field-label">Apellidos y Nombres *</label>
-                    <input type="text" class="field-input" id="cdNombres" required>
+                <div class="field-group" style="margin-bottom: 0.9rem;">
+                    <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.35rem;">Apellidos y Nombres *</label>
+                    <input type="text" id="cdNombres" required placeholder="Ej: Pérez Gómez Juan" style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.9rem; color:#0f172a; font-size:0.95rem; font-weight:600; outline:none;">
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.9rem;">
                     <div class="field-group">
-                        <label class="field-label">DNI *</label>
-                        <input type="text" class="field-input" id="cdDni" required maxlength="8" pattern="\d{8}">
+                        <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.35rem;">DNI *</label>
+                        <input type="text" id="cdDni" required maxlength="8" pattern="\d{8}" placeholder="8 dígitos" style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.9rem; color:#0f172a; font-size:0.95rem; font-weight:600; outline:none;">
                     </div>
                     <div class="field-group">
-                        <label class="field-label">Celular</label>
-                        <input type="text" class="field-input" id="cdCelular" maxlength="15">
+                        <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.35rem;">Celular</label>
+                        <input type="text" id="cdCelular" maxlength="15" placeholder="Ej: 999888777" style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.9rem; color:#0f172a; font-size:0.95rem; font-weight:600; outline:none;">
                     </div>
                 </div>
-                <div class="field-group">
-                    <label class="field-label">Distrito Asignado *</label>
-                    <select class="field-input" id="cdDistrito" required>
+                <div class="field-group" style="margin-bottom: 0.9rem;">
+                    <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.35rem;">Distrito Asignado *</label>
+                    <select id="cdDistrito" required style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.9rem; color:#0f172a; font-size:0.95rem; font-weight:600; outline:none;">
                         <option value="">Seleccione un distrito...</option>
                     </select>
                 </div>
                 <div class="field-group">
-                    <label class="field-label">Funciones del Coordinador Distrital</label>
-                    <textarea class="field-input" id="cdFunciones" rows="4" style="resize:vertical;font-size:0.86rem;line-height:1.45;"></textarea>
+                    <label class="field-label" style="color: #475569 !important; font-weight: 700; display:block; margin-bottom:0.35rem;">Funciones del Coordinador Distrital</label>
+                    <textarea id="cdFunciones" rows="4" style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.75rem 0.9rem; color:#0f172a; font-size:0.86rem; line-height:1.5; resize:vertical; outline:none;"></textarea>
                 </div>
                 <div style="margin-top: 1.25rem;">
-                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem;">
+                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: none; border-radius: 12px; font-weight: 800; font-size: 0.95rem;">
                         Guardar Coordinador Distrital
                     </button>
                 </div>
@@ -709,7 +709,7 @@
 </div>
 <script src="js/auth.js?v=54"></script>
 <script src="js/personeros.js?v=68"></script>
-<script src="js/coordinadores_distritales.js?v=2"></script>
+<script src="js/coordinadores_distritales.js?v=3"></script>
 
 
 <!-- ════ FOOTER PREMIUM ════ -->

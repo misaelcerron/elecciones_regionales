@@ -112,12 +112,12 @@
             const funcs = (c.funciones || FUNCIONES_POR_DEFECTO).split('\n').filter(Boolean);
             const funcsHtml = funcs.map(f => `<div style="margin-bottom:2px;">• ${esc(f)}</div>`).join('');
             return `
-                <tr>
-                    <td>${idx + 1}</td>
+                <tr style="color:#0f172a;background:#ffffff;">
+                    <td style="color:#475569;">${idx + 1}</td>
                     <td><span style="display:inline-block;padding:0.2rem 0.6rem;border-radius:8px;background:rgba(14,165,233,0.12);color:#0369a1;font-weight:800;font-size:0.78rem;">📍 ${esc(c.distrito)}</span></td>
-                    <td><strong>${esc(c.nombres_apellidos)}</strong></td>
-                    <td>${esc(c.dni)}</td>
-                    <td>${esc(c.celular || '—')}</td>
+                    <td style="color:#0f172a;"><strong>${esc(c.nombres_apellidos)}</strong></td>
+                    <td style="color:#334155;">${esc(c.dni)}</td>
+                    <td style="color:#334155;">${esc(c.celular || '—')}</td>
                     <td style="font-size:0.76rem;color:#334155;max-width:320px;">${funcsHtml}</td>
                     <td style="font-size:0.78rem;color:#475569;">${c.total_locales || 0} locales · ${c.total_mesas || 0} mesas</td>
                     <td>
