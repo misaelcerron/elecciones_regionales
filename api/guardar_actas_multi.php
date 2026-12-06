@@ -77,14 +77,24 @@ try {
 
         $id_acta = "A-" . $id_mesa . "-" . $tipo_eleccion;
 
-        $stmtCheck = $pdo->prepare("SELECT id_acta FROM acta_electoral WHERE id_acta = ?");
+        $stmtCheck = $pdo->prepare("SELECT id_acta, estado FROM acta_electoral WHERE id_acta = ?");
         $stmtCheck->execute([$id_acta]);
+        $existingActa = $stmtCheck->fetch();
         
-        if ($stmtCheck->rowCount() > 0) {
+        if ($existingActa) {
+            if (strtoupper($_SESSION['rol'] ?? '') !== 'ADMIN') {
+                $pdo->rollBack();
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Solo el usuario Administrador puede editar un acta ya registrada.']);
+                exit;
+            }
             $sqlActa = "UPDATE acta_electoral SET estado=?, total_ciudadanos_votaron=?, votos_blancos=?, votos_nulos=?, votos_impugnados=?, hash_sha256=? WHERE id_acta=?";
             $stmtActa = $pdo->prepare($sqlActa);
             $stmtActa->execute([$estado_acta, $total_votaron, $blancos, $nulos, $impugnados, $hash_sha256, $id_acta]);
             $pdo->prepare("DELETE FROM voto_resultado WHERE id_acta = ?")->execute([$id_acta]);
+
+            $stmtAudEdit = $pdo->prepare("INSERT INTO auditoria_acta (id_acta, estado_anterior, estado_nuevo, usuario_modificacion, observacion) VALUES (?, ?, ?, ?, ?)");
+            $stmtAudEdit->execute([$id_acta, $existingActa['estado'], $estado_acta, $_SESSION['username'] ?? 'admin', 'Edición por Administrador']);
         } else {
             $sqlActa = "INSERT INTO acta_electoral (id_acta, id_mesa, id_tipo_eleccion, estado, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados, hash_sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmtActa = $pdo->prepare($sqlActa);

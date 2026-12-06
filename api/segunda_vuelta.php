@@ -27,6 +27,9 @@ switch ($action) {
     case 'guardar':
         guardarActaSegundaVuelta();
         break;
+    case 'verificar':
+        verificarActaSegundaVuelta();
+        break;
     default:
         http_response_code(400);
         echo json_encode(['success' => false, 'message' => 'Acción no reconocida.']);
@@ -335,14 +338,25 @@ function guardarActaSegundaVuelta() {
         $hash_sha256 = hash('sha256', $string_to_hash);
         $id_acta = "A-" . $id_mesa . "-" . $tipo_eleccion;
 
-        $stmtCheck = $pdo->prepare("SELECT id_acta FROM acta_electoral WHERE id_acta = ?");
+        $stmtCheck = $pdo->prepare("SELECT id_acta, estado FROM acta_electoral WHERE id_acta = ?");
         $stmtCheck->execute([$id_acta]);
+        $existingActa = $stmtCheck->fetch();
 
-        if ($stmtCheck->rowCount() > 0) {
+        if ($existingActa) {
+            if (strtoupper($_SESSION['rol'] ?? '') !== 'ADMIN') {
+                $pdo->rollBack();
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Solo el usuario Administrador puede editar un acta ya registrada.']);
+                return;
+            }
             $sqlActa = "UPDATE acta_electoral SET estado=?, total_ciudadanos_votaron=?, votos_blancos=?, votos_nulos=?, votos_impugnados=?, hash_sha256=? WHERE id_acta=?";
             $stmtActa = $pdo->prepare($sqlActa);
             $stmtActa->execute([$estado_acta, $total_votaron, $blancos, $nulos, $impugnados, $hash_sha256, $id_acta]);
             $pdo->prepare("DELETE FROM voto_resultado WHERE id_acta = ?")->execute([$id_acta]);
+
+            $obsEdit = trim($data['observacion'] ?? '') ?: 'Edición de datos por Administrador tras verificación con actas/hojas de conteo';
+            $stmtAudEdit = $pdo->prepare("INSERT INTO auditoria_acta (id_acta, estado_anterior, estado_nuevo, usuario_modificacion, observacion) VALUES (?, ?, ?, ?, ?)");
+            $stmtAudEdit->execute([$id_acta, $existingActa['estado'], $estado_acta, $_SESSION['username'] ?? 'admin', $obsEdit]);
         } else {
             $sqlActa = "INSERT INTO acta_electoral (id_acta, id_mesa, id_tipo_eleccion, estado, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados, hash_sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmtActa = $pdo->prepare($sqlActa);
@@ -374,6 +388,46 @@ function guardarActaSegundaVuelta() {
         }
         http_response_code(500);
         echo json_encode(['success' => false, 'message' => 'Error de Base de Datos.', 'details' => $e->getMessage()]);
+    }
+}
+
+function verificarActaSegundaVuelta() {
+    global $pdo;
+
+    if (!isset($_SESSION['user_id']) || strtoupper($_SESSION['rol'] ?? '') !== 'ADMIN') {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Acceso denegado. Solo el Administrador puede verificar actas.']);
+        return;
+    }
+
+    $data = json_decode(file_get_contents('php://input'), true);
+    $id_mesa = trim($data['id_mesa'] ?? '');
+    if (empty($id_mesa)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Número de mesa requerido.']);
+        return;
+    }
+
+    $id_acta = "A-" . $id_mesa . "-" . TIPO_ELECCION_SEGUNDA_VUELTA;
+    try {
+        $stmt = $pdo->prepare("SELECT id_acta, estado FROM acta_electoral WHERE id_acta = ?");
+        $stmt->execute([$id_acta]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'No existe acta de Segunda Vuelta para esta mesa.']);
+            return;
+        }
+
+        $pdo->prepare("UPDATE acta_electoral SET estado = 'CONTABILIZADA' WHERE id_acta = ?")->execute([$id_acta]);
+        $obs = trim($data['observacion'] ?? '') ?: 'Verificada y contabilizada por Administrador';
+        $pdo->prepare("INSERT INTO auditoria_acta (id_acta, estado_anterior, estado_nuevo, usuario_modificacion, observacion) VALUES (?, ?, 'CONTABILIZADA', ?, ?)")
+            ->execute([$id_acta, $row['estado'], $_SESSION['username'] ?? 'admin', $obs]);
+
+        echo json_encode(['success' => true, 'message' => 'Acta verificada y contabilizada correctamente.']);
+    } catch (PDOException $e) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Error de Base de Datos: ' . $e->getMessage()]);
     }
 }
 ?>

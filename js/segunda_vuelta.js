@@ -257,11 +257,40 @@ function setInputsDisabled(disabled) {
 }
 
 window.desbloquearSegundaVuelta = function () {
+    if ((window.CURRENT_USER?.rol || '').toUpperCase() !== 'ADMIN') {
+        mostrarToast('⛔ Solo el Administrador puede editar actas registradas', 'error');
+        return;
+    }
     actaBloqueada = false;
     setInputsDisabled(false);
     document.getElementById('alertLockContainer').style.display = 'none';
     validateMath();
-    mostrarToast('✏️ Modo edición habilitado para Segunda Vuelta', 'warning');
+    mostrarToast('✏️ Modo edición habilitado para Administrador', 'warning');
+};
+
+window.verificarSegundaVuelta = async function () {
+    if ((window.CURRENT_USER?.rol || '').toUpperCase() !== 'ADMIN') {
+        mostrarToast('⛔ Solo el Administrador puede verificar actas', 'error');
+        return;
+    }
+    const idMesa = inputMesa.value.trim();
+    if (!idMesa) return;
+    try {
+        const res = await fetch('api/segunda_vuelta.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'verificar', id_mesa: idMesa })
+        });
+        const data = await res.json();
+        if (data.success) {
+            mostrarToast('✅ Acta verificada y contabilizada', 'success');
+            setValBox('ok', '✅', `Contabilizada y Verificada por Administrador <button type="button" onclick="window.desbloquearSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:3px 10px;margin-left:8px;border:1px solid rgba(217,119,6,0.5);border-radius:99px;background:rgba(217,119,6,0.12);color:#b45309;font-weight:700;">✏️ Editar datos</button>`);
+        } else {
+            mostrarToast('❌ ' + (data.message || 'No se pudo verificar'), 'error');
+        }
+    } catch (e) {
+        mostrarToast('❌ Error de red al verificar', 'error');
+    }
 };
 
 window.fijarVotantes = function (n) {
@@ -296,7 +325,14 @@ function validateMath() {
     document.getElementById('svValTxtVotantes').textContent = totalVotaron;
 
     if (actaBloqueada) {
-        setValBox('ok', '🔒', `Registrada <button type="button" onclick="window.desbloquearSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:3px 10px;margin-left:10px;border:1px solid rgba(217,119,6,0.5);border-radius:99px;background:rgba(217,119,6,0.12);color:#b45309;font-weight:700;">Editar</button>`);
+        const esAdmin = ((window.CURRENT_USER?.rol || '').toUpperCase() === 'ADMIN');
+        if (esAdmin) {
+            setValBox('ok', '🔒', `Registrada
+                <button type="button" onclick="window.verificarSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:3px 10px;margin-left:10px;border:1px solid rgba(22,163,74,0.5);border-radius:99px;background:rgba(22,163,74,0.12);color:#15803d;font-weight:700;">✅ Verificar y Contabilizar</button>
+                <button type="button" onclick="window.desbloquearSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:3px 10px;margin-left:6px;border:1px solid rgba(217,119,6,0.5);border-radius:99px;background:rgba(217,119,6,0.12);color:#b45309;font-weight:700;">✏️ Editar datos</button>`);
+        } else {
+            setValBox('ok', '🔒', `Registrada — Solo el Administrador puede verificar o editar.`);
+        }
         btnSubmit.innerHTML = 'Acta Ya Registrada 🔒';
         btnSubmit.disabled = true;
         updateSteps(3);

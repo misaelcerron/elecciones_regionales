@@ -39,8 +39,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // USUARIOS.HTML: SOLO para rol ADMIN
-        if (currentPage === 'usuarios.html' && rol !== 'ADMIN') {
+        // USUARIOS.HTML y VERIFICACION.HTML: SOLO para rol ADMIN
+        if ((currentPage === 'usuarios.html' || currentPage === 'verificacion.html') && rol !== 'ADMIN') {
             window.location.href = (rol === 'DIGITADOR') ? 'index.html' : 'dashboard.html';
             return;
         }
@@ -100,6 +100,7 @@ function adaptNavbarForRole(rol, currentPage, username) {
                 <a href="personeros.html" class="${currentPage === 'personeros.html' ? 'active' : ''}">Personeros</a>
                 <a href="index.html" class="${currentPage === 'index.html' ? 'active' : ''}">Digitación</a>
                 <a href="segunda_vuelta.html" class="${currentPage === 'segunda_vuelta.html' ? 'active' : ''}">Segunda Vuelta</a>
+                <a href="verificacion.html" class="${currentPage === 'verificacion.html' ? 'active' : ''}">Verificación</a>
                 <a href="usuarios.html" class="${currentPage === 'usuarios.html' ? 'active' : ''}">Usuarios</a>
             `;
         }
@@ -139,6 +140,7 @@ function adaptNavbarForRole(rol, currentPage, username) {
                 <a href="personeros.html" class="${currentPage === 'personeros.html' ? 'active' : ''}">👤 Gestión Personeros</a>
                 <a href="index.html" class="${currentPage === 'index.html' ? 'active' : ''}">✍️ Digitación de Actas</a>
                 <a href="segunda_vuelta.html" class="${currentPage === 'segunda_vuelta.html' ? 'active' : ''}">🏆 Segunda Vuelta</a>
+                <a href="verificacion.html" class="${currentPage === 'verificacion.html' ? 'active' : ''}">🔍 Verificación (Admin)</a>
                 <a href="usuarios.html" class="${currentPage === 'usuarios.html' ? 'active' : ''}">👥 Gestión de Usuarios</a>
             `;
         }

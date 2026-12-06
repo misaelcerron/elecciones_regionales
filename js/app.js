@@ -287,8 +287,11 @@ async function validarMesa(nro) {
             lockedTabs = m.actas_registradas || [];
             const alertLockContainer = document.getElementById('alertLockContainer');
             if (lockedTabs.length > 0) {
+                const esAdmin = ((window.CURRENT_USER?.rol || '').toUpperCase() === 'ADMIN');
                 const nombresBloqueados = lockedTabs.map(t => nombresEleccion[t]).join(', ');
-                document.getElementById('alertLockText').innerHTML = `Ya existen datos guardados en el servidor para: <strong style="color:white;font-weight:900;">${nombresBloqueados}</strong>.<br>Hemos bloqueado temporalmente esas pestañas por seguridad. Si necesitas corregirlas, desplázate hasta abajo a la caja verde de "Verificación Consolidada" y haz clic en el botón <strong style="color:#ff9f0a;background:rgba(255,159,10,0.15);padding:1px 6px;border-radius:4px;border:0.5px solid rgba(255,159,10,0.5);">Editar</strong>.`;
+                document.getElementById('alertLockText').innerHTML = esAdmin
+                    ? `Ya existen datos guardados en el servidor para: <strong style="color:white;font-weight:900;">${nombresBloqueados}</strong>.<br>Hemos bloqueado temporalmente esas pestañas por seguridad. Si necesitas corregirlas tras revisar las fotos, haz clic en <strong style="color:#ff9f0a;background:rgba(255,159,10,0.15);padding:1px 6px;border-radius:4px;border:0.5px solid rgba(255,159,10,0.5);">Editar</strong> abajo.`
+                    : `Ya existen datos guardados en el servidor para: <strong style="color:white;font-weight:900;">${nombresBloqueados}</strong>.<br>Solo el usuario <strong>Administrador</strong> puede verificar o editar actas ya registradas.`;
                 alertLockContainer.style.display = 'flex';
             } else {
                 alertLockContainer.style.display = 'none';
@@ -450,7 +453,11 @@ function validateMath() {
         if (valTxtVotantesSpan) valTxtVotantesSpan.textContent = totalVotaron;
 
         if (lockedTabs.includes(t)) {
-            setValBox(t, 'ok', '🔒', `Registrada <button type="button" onclick="window.unlockTab(${t})" style="cursor:pointer;font-size:0.75rem;padding:2px 8px;margin-left:10px;border:1px solid rgba(255,159,10,0.6);border-radius:12px;background:rgba(255,159,10,0.15);color:#ff9f0a;font-weight:700;">Editar</button>`);
+            const esAdmin = ((window.CURRENT_USER?.rol || '').toUpperCase() === 'ADMIN');
+            const editBtn = esAdmin
+                ? `<button type="button" onclick="window.unlockTab(${t})" style="cursor:pointer;font-size:0.75rem;padding:2px 8px;margin-left:10px;border:1px solid rgba(255,159,10,0.6);border-radius:12px;background:rgba(255,159,10,0.15);color:#ff9f0a;font-weight:700;">✏️ Editar</button>`
+                : `<span style="font-size:0.75rem;color:#86868b;margin-left:8px;">(Solo Admin)</span>`;
+            setValBox(t, 'ok', '🔒', `Registrada ${editBtn}`);
             continue;
         }
 
@@ -499,6 +506,10 @@ function setValBox(t, state, icon, text) {
 }
 
 window.unlockTab = function(t) {
+    if ((window.CURRENT_USER?.rol || '').toUpperCase() !== 'ADMIN') {
+        mostrarToast('⛔ Solo el Administrador puede editar actas registradas', 'error');
+        return;
+    }
     if (t === 4 && window.currentMesaDistrito === 'YANAHUANCA') return;
 
     // Eliminar de lockedTabs
