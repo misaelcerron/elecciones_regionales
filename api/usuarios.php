@@ -33,8 +33,46 @@ function asegurarColumnasMesaUsuario(PDO $pdo) {
 }
 asegurarColumnasMesaUsuario($pdo);
 
-// ── GET: LISTAR USUARIOS ──
+// ── GET: LISTAR USUARIOS O REPORTE CREDENCIALES ──
 if ($method === 'GET') {
+    if (($_GET['action'] ?? '') === 'reporte_credenciales') {
+        try {
+            $sql = "
+                SELECT
+                    u.id,
+                    u.username,
+                    u.rol,
+                    u.id_mesa,
+                    u.id_personero,
+                    p.nombres_apellidos AS personero_nombre,
+                    p.dni AS personero_dni,
+                    p.celular AS personero_celular,
+                    p.tipo AS personero_tipo,
+                    IFNULL(ub.distrito, '') AS distrito,
+                    IFNULL(lv.nombre_local, '') AS local_votacion
+                FROM usuarios u
+                LEFT JOIN personero p ON u.id_personero = p.id_personero
+                LEFT JOIN mesa_sufragio m ON u.id_mesa = m.id_mesa
+                LEFT JOIN local_votacion lv ON m.id_local = lv.id_local
+                LEFT JOIN ubigeo ub ON lv.id_ubigeo = ub.id_ubigeo
+                ORDER BY CAST(IFNULL(u.id_mesa, '999999') AS UNSIGNED) ASC, u.id ASC
+            ";
+            $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as &$r) {
+                if ($r['rol'] === 'DIGITADOR' && !empty($r['id_mesa'])) {
+                    $r['password_texto'] = $r['username'] . '@';
+                } else {
+                    $r['password_texto'] = '(Personalizada)';
+                }
+            }
+            echo json_encode(['success' => true, 'data' => $rows]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Error al generar reporte: ' . $e->getMessage()]);
+        }
+        exit;
+    }
+
     try {
         $stmt = $pdo->query("SELECT id, username, rol, id_mesa, created_at FROM usuarios ORDER BY id ASC");
         $usuarios = $stmt->fetchAll(PDO::FETCH_ASSOC);

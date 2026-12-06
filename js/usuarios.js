@@ -29,6 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnGenPers) {
         btnGenPers.addEventListener('click', generarUsuariosPersoneros);
     }
+    const btnRepCred = document.getElementById('btnReporteCredenciales');
+    if (btnRepCred) {
+        btnRepCred.addEventListener('click', abrirReporteCredenciales);
+    }
+    document.getElementById('btnExportCredCsv')?.addEventListener('click', exportarCredencialesCsv);
+    document.getElementById('btnPrintCred')?.addEventListener('click', imprimirCredenciales);
     const btnCloseCred = document.getElementById('btnCloseCredModal');
     if (btnCloseCred) {
         btnCloseCred.addEventListener('click', () => {
@@ -359,20 +365,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.success) {
                 showToast(data.message, 'success');
                 cargarUsuarios();
-                const tbodyCred = document.getElementById('credTableBody');
-                const resCred = document.getElementById('credResumen');
-                if (resCred) resCred.textContent = data.message + ' Cada personero tiene acceso únicamente a su mesa asignada.';
-                if (tbodyCred) {
-                    tbodyCred.innerHTML = (data.credenciales || []).map(c => `
-                        <tr style="color:#0f172a;background:#ffffff;">
-                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#0f172a;"><strong>${escapeHtml(c.id_mesa)}</strong></td>
-                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#1e293b;font-weight:600;">${escapeHtml(c.nombres_apellidos)}</td>
-                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;font-weight:700;">${escapeHtml(c.username)}</td>
-                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#15803d;font-weight:700;">${escapeHtml(c.password)}</td>
-                        </tr>
-                    `).join('');
-                }
-                document.getElementById('credencialesModal')?.classList.add('show');
+                lastCredenciales = (data.credenciales || []).map(c => ({
+                    id_mesa: c.id_mesa,
+                    distrito: '',
+                    local_votacion: '',
+                    personero_nombre: c.nombres_apellidos,
+                    username: c.username,
+                    password_texto: c.password
+                }));
+                renderCredencialesModal('✅ Usuarios de Personeros Generados', data.message + ' Cada personero tiene acceso únicamente a su mesa asignada.', lastCredenciales);
             } else {
                 showToast(data.message || 'No se pudieron generar usuarios', 'error');
             }
@@ -381,6 +382,93 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             if (btn) { btn.disabled = false; btn.innerHTML = '<span>⚡</span> Generar Usuarios de Personeros'; }
         }
+    }
+
+    let lastCredenciales = [];
+
+    async function abrirReporteCredenciales() {
+        try {
+            const res = await fetch('api/usuarios.php?action=reporte_credenciales&_=' + Date.now());
+            const json = await res.json();
+            if (!json.success) {
+                showToast(json.message || 'No se pudo cargar el reporte', 'error');
+                return;
+            }
+            lastCredenciales = json.data || [];
+            renderCredencialesModal(
+                '📋 Reporte de Usuarios y Contraseñas',
+                `Total de cuentas: ${lastCredenciales.length}. Los personeros tienen acceso exclusivo a su mesa asignada.`,
+                lastCredenciales
+            );
+        } catch (e) {
+            showToast('Error de red al cargar el reporte', 'error');
+        }
+    }
+
+    function renderCredencialesModal(title, resumen, rows) {
+        const titleEl = document.getElementById('credModalTitle');
+        const resCred = document.getElementById('credResumen');
+        const tbodyCred = document.getElementById('credTableBody');
+        if (titleEl) titleEl.textContent = title;
+        if (resCred) resCred.textContent = resumen;
+        if (tbodyCred) {
+            tbodyCred.innerHTML = rows.map(c => {
+                const ubicacion = [c.distrito, c.local_votacion].filter(Boolean).join(' · ') || '—';
+                const nombre = c.personero_nombre || c.nombres_apellidos || (c.rol || 'Sistema');
+                const pass = c.password_texto || c.password || '—';
+                return `
+                    <tr style="color:#0f172a;background:#ffffff;">
+                        <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#0f172a;"><strong>${escapeHtml(c.id_mesa || 'Todas')}</strong></td>
+                        <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#475569;font-size:0.78rem;">${escapeHtml(ubicacion)}</td>
+                        <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#1e293b;font-weight:600;">${escapeHtml(nombre)}</td>
+                        <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;font-weight:700;">${escapeHtml(c.username)}</td>
+                        <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#15803d;font-weight:700;">${escapeHtml(pass)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        document.getElementById('credencialesModal')?.classList.add('show');
+    }
+
+    function exportarCredencialesCsv() {
+        if (!lastCredenciales || lastCredenciales.length === 0) return;
+        const headers = ['Mesa', 'Distrito', 'Local de Votacion', 'Personero', 'Usuario', 'Contrasena'];
+        const lines = [headers.join(';')];
+        lastCredenciales.forEach(c => {
+            const cols = [
+                c.id_mesa || 'Todas',
+                c.distrito || '',
+                c.local_votacion || '',
+                c.personero_nombre || c.nombres_apellidos || '',
+                c.username || '',
+                c.password_texto || c.password || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+            lines.push(cols.join(';'));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `reporte_usuarios_personeros_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function imprimirCredenciales() {
+        const area = document.getElementById('credPrintArea');
+        if (!area) return;
+        const win = window.open('', '_blank', 'width=960,height=700');
+        win.document.write(`
+            <html><head><title>Reporte de Usuarios y Contraseñas</title>
+            <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;} table{width:100%;border-collapse:collapse;font-size:12px;} th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;} th{background:#f1f5f9;}</style>
+            </head><body>
+            <h2>Reporte de Usuarios y Contraseñas — Sistema Electoral</h2>
+            ${area.innerHTML}
+            </body></html>
+        `);
+        win.document.close();
+        win.focus();
+        win.print();
     }
 
     function escapeHtml(str) {

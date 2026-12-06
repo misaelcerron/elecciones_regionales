@@ -461,6 +461,9 @@
                 <button class="btn-primary" id="btnGenerarPersoneros" style="background:linear-gradient(135deg,#16a34a,#15803d);border:none;">
                     <span>⚡</span> Generar Usuarios de Personeros
                 </button>
+                <button class="btn-primary" id="btnReporteCredenciales" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;">
+                    <span>📋</span> Reporte Usuarios y Contraseñas
+                </button>
                 <button class="btn-primary" id="btnNuevoUsuario">
                     <span>➕</span> Nuevo Usuario
                 </button>
@@ -569,19 +572,24 @@
         </div>
     </div>
 
-    <!-- MODAL CREDENCIALES GENERADAS -->
+    <!-- MODAL CREDENCIALES GENERADAS / REPORTE -->
     <div class="modal-backdrop" id="credencialesModal">
-        <div class="modal-card" style="max-width:740px;width:95%;">
-            <div class="modal-header">
-                <h3 class="modal-title" style="color:#0f172a;">✅ Usuarios de Personeros Generados</h3>
-                <button class="btn-action" id="btnCloseCredModal" style="color:#0f172a;background:#f1f5f9;border-color:#cbd5e1;">✕</button>
+        <div class="modal-card" style="max-width:920px;width:96%;">
+            <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                <h3 class="modal-title" id="credModalTitle" style="color:#0f172a;">📋 Reporte de Usuarios y Contraseñas</h3>
+                <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <button type="button" id="btnExportCredCsv" style="padding:0.45rem 0.85rem;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:0.8rem;font-weight:700;cursor:pointer;">📊 Descargar Excel (CSV)</button>
+                    <button type="button" id="btnPrintCred" style="padding:0.45rem 0.85rem;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:0.8rem;font-weight:700;cursor:pointer;">🖨️ Imprimir / PDF</button>
+                    <button class="btn-action" id="btnCloseCredModal" style="color:#0f172a;background:#f1f5f9;border-color:#cbd5e1;">✕</button>
+                </div>
             </div>
-            <div style="padding:1rem;max-height:60vh;overflow-y:auto;">
+            <div style="padding:1rem;max-height:68vh;overflow-y:auto;" id="credPrintArea">
                 <p id="credResumen" style="font-size:0.86rem;color:#475569;margin-bottom:0.85rem;"></p>
                 <table style="width:100%;border-collapse:collapse;font-size:0.83rem;">
                     <thead>
                         <tr style="background:#f8fafc;text-align:left;color:#334155;">
                             <th style="padding:0.65rem;border-bottom:1px solid #e2e8f0;color:#334155;">Mesa</th>
+                            <th style="padding:0.65rem;border-bottom:1px solid #e2e8f0;color:#334155;">Distrito / Local</th>
                             <th style="padding:0.65rem;border-bottom:1px solid #e2e8f0;color:#334155;">Personero</th>
                             <th style="padding:0.65rem;border-bottom:1px solid #e2e8f0;color:#334155;">Usuario</th>
                             <th style="padding:0.65rem;border-bottom:1px solid #e2e8f0;color:#334155;">Contraseña</th>
@@ -650,7 +658,7 @@
         <span id="toastMsg">Operación completada</span>
     </div>
 <script src="js/auth.js?v=45"></script>
-    <script src="js/usuarios.js?v=38"></script>
+    <script src="js/usuarios.js?v=39"></script>
 
 
 <!-- ════ FOOTER PREMIUM ════ -->
