@@ -10,13 +10,22 @@ if (!$data) {
     exit;
 }
 
-$username = $data['username'] ?? '';
-$password = $data['password'] ?? '';
+$username = trim($data['username'] ?? '');
+$password = trim($data['password'] ?? '');
 
 try {
     $stmt = $pdo->prepare("SELECT id, username, password_hash, rol, id_mesa FROM usuarios WHERE username = ?");
     $stmt->execute([$username]);
     $user = $stmt->fetch();
+
+    // Si aún no se creó digitador_general desde el panel, crearlo automáticamente con digitador@
+    if (!$user && $username === 'digitador_general' && $password === 'digitador@') {
+        $hashGen = password_hash('digitador@', PASSWORD_DEFAULT);
+        $pdo->prepare("INSERT IGNORE INTO usuarios (username, password_hash, rol, id_mesa) VALUES ('digitador_general', ?, 'DIGITADOR', NULL)")
+            ->execute([$hashGen]);
+        $stmt->execute([$username]);
+        $user = $stmt->fetch();
+    }
 
     $isPasswordValid = $user && (
         password_verify($password, $user['password_hash']) ||
