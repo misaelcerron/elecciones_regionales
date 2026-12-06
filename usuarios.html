@@ -461,6 +461,9 @@
                 <button class="btn-primary" id="btnGenerarPersoneros" style="background:linear-gradient(135deg,#16a34a,#15803d);border:none;">
                     <span>⚡</span> Generar Usuarios de Personeros
                 </button>
+                <button class="btn-primary" id="btnCrearDigitadorGeneral" style="background:linear-gradient(135deg,#0284c7,#0369a1);border:none;">
+                    <span>🌐</span> Crear Digitador General
+                </button>
                 <button class="btn-primary" id="btnReporteCredenciales" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;">
                     <span>📋</span> Reporte Usuarios y Contraseñas
                 </button>
@@ -654,6 +657,12 @@
                     <div style="font-size:0.75rem;color:#86868b;margin-top:0.4rem;" id="rolDesc">Solo puede ingresar votos en el módulo de digitación.</div>
                 </div>
 
+                <div class="form-group">
+                    <label class="form-label" for="formIdMesa">Mesa Asignada (opcional)</label>
+                    <input type="text" id="formIdMesa" class="form-input" maxlength="10" placeholder="Dejar vacío para digitar en cualquier mesa" autocomplete="off">
+                    <div class="form-hint">Si se deja vacío, el digitador podrá ingresar votos en cualquier mesa de sufragio.</div>
+                </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn-cancel" id="btnModalCancel">Cancelar</button>
                     <button type="submit" class="btn-primary" id="btnSubmitForm">Guardar Usuario</button>
@@ -668,7 +677,7 @@
         <span id="toastMsg">Operación completada</span>
     </div>
 <script src="js/auth.js?v=45"></script>
-    <script src="js/usuarios.js?v=40"></script>
+    <script src="js/usuarios.js?v=41"></script>
 
 
 <!-- ════ FOOTER PREMIUM ════ -->

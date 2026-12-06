@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnGenPers) {
         btnGenPers.addEventListener('click', generarUsuariosPersoneros);
     }
+    document.getElementById('btnCrearDigitadorGeneral')?.addEventListener('click', crearDigitadorGeneral);
     const btnRepCred = document.getElementById('btnReporteCredenciales');
     if (btnRepCred) {
         btnRepCred.addEventListener('click', abrirReporteCredenciales);
@@ -104,12 +105,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const id_mesa = document.getElementById('formIdMesa')?.value.trim() || '';
         const payload = {
             action: isEditing ? 'editar' : 'crear',
             id: isEditing ? id : undefined,
             username,
             password,
-            rol
+            rol,
+            id_mesa
         };
 
         try {
@@ -200,6 +203,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 permDesc = 'Solo visualización de estadísticas en barras';
             } else if (u.id_mesa) {
                 permDesc = `Solo mesa asignada: N° ${escapeHtml(u.id_mesa)}`;
+            } else {
+                permDesc = 'Acceso a cualquier mesa de sufragio';
             }
 
             const fecha = u.created_at ? formatFecha(u.created_at) : '—';
@@ -252,6 +257,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Por defecto: DIGITADOR
         seleccionarRol('DIGITADOR');
+        const mesaInp = document.getElementById('formIdMesa');
+        if (mesaInp) mesaInp.value = '';
 
         modal.classList.add('show');
         formUsername.focus();
@@ -546,6 +553,26 @@ document.addEventListener('DOMContentLoaded', () => {
         win.document.close();
         win.focus();
         win.print();
+    }
+
+    async function crearDigitadorGeneral() {
+        try {
+            const res = await fetch('api/usuarios.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'crear_digitador_general' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                cargarUsuarios();
+                alert(`✅ Digitador General creado/actualizado\n\nUsuario: ${data.username}\nContraseña: ${data.password}\nPermiso: Puede digitar en cualquier mesa de sufragio.`);
+            } else {
+                showToast(data.message || 'No se pudo crear', 'error');
+            }
+        } catch (e) {
+            showToast('Error de red', 'error');
+        }
     }
 
     function escapeHtml(str) {

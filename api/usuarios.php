@@ -61,6 +61,8 @@ if ($method === 'GET') {
             foreach ($rows as &$r) {
                 if ($r['rol'] === 'DIGITADOR' && !empty($r['id_mesa'])) {
                     $r['password_texto'] = $r['username'] . '@';
+                } elseif ($r['rol'] === 'DIGITADOR' && $r['username'] === 'digitador_general') {
+                    $r['password_texto'] = 'digitador@';
                 } else {
                     $r['password_texto'] = '(Personalizada)';
                 }
@@ -368,6 +370,35 @@ if ($method === 'POST') {
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(['success' => false, 'message' => 'Error al generar usuarios: ' . $e->getMessage()]);
+        }
+        exit;
+    }
+
+    // 5. CREAR DIGITADOR GENERAL (ACCESO A TODAS LAS MESAS)
+    if ($action === 'crear_digitador_general') {
+        $username = trim($input['username'] ?? 'digitador_general') ?: 'digitador_general';
+        $password = trim($input['password'] ?? 'digitador@') ?: 'digitador@';
+        try {
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE username = ?");
+            $stmt->execute([$username]);
+            $row = $stmt->fetch();
+            if ($row) {
+                $pdo->prepare("UPDATE usuarios SET password_hash = ?, rol = 'DIGITADOR', id_mesa = NULL, id_personero = NULL WHERE id = ?")
+                    ->execute([$hash, $row['id']]);
+            } else {
+                $pdo->prepare("INSERT INTO usuarios (username, password_hash, rol, id_mesa, id_personero) VALUES (?, ?, 'DIGITADOR', NULL, NULL)")
+                    ->execute([$username, $hash]);
+            }
+            echo json_encode([
+                'success' => true,
+                'message' => "Usuario Digitador General listo (acceso a cualquier mesa). Usuario: $username | Contraseña: $password",
+                'username' => $username,
+                'password' => $password
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
         exit;
     }
