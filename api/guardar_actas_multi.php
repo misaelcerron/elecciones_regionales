@@ -24,6 +24,11 @@ if (!$data || empty($data['actas']) || empty($data['id_mesa'])) {
 }
 
 $id_mesa = $data['id_mesa'];
+if (strtoupper($_SESSION['rol'] ?? '') === 'DIGITADOR' && !empty($_SESSION['id_mesa']) && $_SESSION['id_mesa'] !== $id_mesa) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => "Acceso denegado: solo puedes registrar votos de tu mesa asignada (N° {$_SESSION['id_mesa']})."]);
+    exit;
+}
 $electores_habiles = (int)($data['electores_habiles'] ?? 0);
 $actas = $data['actas'];
 

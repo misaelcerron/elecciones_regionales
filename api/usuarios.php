@@ -19,10 +19,24 @@ if (($_SESSION['rol'] ?? '') !== 'ADMIN') {
 
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Asegurar columnas id_mesa e id_personero en usuarios
+function asegurarColumnasMesaUsuario(PDO $pdo) {
+    foreach (['id_mesa VARCHAR(10) NULL', 'id_personero INT NULL'] as $def) {
+        $col = explode(' ', $def)[0];
+        try {
+            $chk = $pdo->query("SHOW COLUMNS FROM usuarios LIKE '$col'");
+            if ($chk->rowCount() === 0) {
+                $pdo->exec("ALTER TABLE usuarios ADD COLUMN $def");
+            }
+        } catch (PDOException $e) {}
+    }
+}
+asegurarColumnasMesaUsuario($pdo);
+
 // ── GET: LISTAR USUARIOS ──
 if ($method === 'GET') {
     try {
-        $stmt = $pdo->query("SELECT id, username, rol, created_at FROM usuarios ORDER BY id ASC");
+        $stmt = $pdo->query("SELECT id, username, rol, id_mesa, created_at FROM usuarios ORDER BY id ASC");
         $usuarios = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Resumen de conteos
@@ -69,6 +83,7 @@ if ($method === 'POST') {
         $username = trim($input['username'] ?? '');
         $password = trim($input['password'] ?? '');
         $rol = strtoupper(trim($input['rol'] ?? 'DIGITADOR'));
+        $id_mesa = trim($input['id_mesa'] ?? '') ?: null;
 
         if (empty($username)) {
             echo json_encode(['success' => false, 'message' => 'El nombre de usuario es obligatorio.']);
@@ -95,8 +110,8 @@ if ($method === 'POST') {
             }
 
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO usuarios (username, password_hash, rol) VALUES (?, ?, ?)");
-            $stmt->execute([$username, $hash, $rol]);
+            $stmt = $pdo->prepare("INSERT INTO usuarios (username, password_hash, rol, id_mesa) VALUES (?, ?, ?, ?)");
+            $stmt->execute([$username, $hash, $rol, $id_mesa]);
 
             echo json_encode([
                 'success' => true,
@@ -204,6 +219,94 @@ if ($method === 'POST') {
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(['success' => false, 'message' => 'Error al eliminar usuario: ' . $e->getMessage()]);
+        }
+        exit;
+    }
+
+    // 4. GENERAR USUARIOS DESDE PERSONEROS
+    if ($action === 'generar_personeros') {
+        try {
+            $stmtPers = $pdo->query("SELECT id_personero, nombres_apellidos, id_mesa, tipo FROM personero ORDER BY id_mesa ASC, id_personero ASC");
+            $personeros = $stmtPers->fetchAll(PDO::FETCH_ASSOC);
+
+            if (empty($personeros)) {
+                echo json_encode(['success' => false, 'message' => 'No hay personeros registrados en la base de datos.']);
+                exit;
+            }
+
+            $creados = 0;
+            $actualizados = 0;
+            $lista = [];
+
+            foreach ($personeros as $p) {
+                $nombreCompleto = trim($p['nombres_apellidos'] ?? '');
+                if (empty($nombreCompleto)) continue;
+
+                // Normalizar tildes y ñ
+                $norm = strtr($nombreCompleto, [
+                    'Á'=>'A','É'=>'E','Í'=>'I','Ó'=>'O','Ú'=>'U','Ñ'=>'N','Ü'=>'U',
+                    'á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ñ'=>'n','ü'=>'u'
+                ]);
+                $norm = strtolower($norm);
+                $norm = preg_replace('/[^a-z\s]/', '', $norm);
+                $palabras = array_values(array_filter(preg_split('/\s+/', trim($norm))));
+
+                if (count($palabras) === 0) continue;
+                if (count($palabras) === 1) {
+                    $baseUser = $palabras[0];
+                } elseif (count($palabras) === 2 || count($palabras) === 3) {
+                    $baseUser = $palabras[0] . $palabras[1];
+                } else {
+                    // 4 o más palabras: primer nombre + primer apellido (índice 2)
+                    $baseUser = $palabras[0] . $palabras[2];
+                }
+
+                $username = substr($baseUser, 0, 40);
+                // Evitar colisión si otro personero distinto ya usa ese username
+                $stmtChk = $pdo->prepare("SELECT id, id_personero, id_mesa FROM usuarios WHERE username = ?");
+                $stmtChk->execute([$username]);
+                $existe = $stmtChk->fetch();
+
+                if ($existe && (int)$existe['id_personero'] !== (int)$p['id_personero'] && $existe['id_mesa'] !== $p['id_mesa']) {
+                    $username = substr($baseUser, 0, 32) . '_' . $p['id_mesa'];
+                }
+
+                $passwordPlano = $username . '@';
+                $hash = password_hash($passwordPlano, PASSWORD_DEFAULT);
+
+                $stmtExist2 = $pdo->prepare("SELECT id FROM usuarios WHERE username = ?");
+                $stmtExist2->execute([$username]);
+                $rowExist = $stmtExist2->fetch();
+
+                if ($rowExist) {
+                    $pdo->prepare("UPDATE usuarios SET password_hash = ?, rol = 'DIGITADOR', id_mesa = ?, id_personero = ? WHERE id = ?")
+                        ->execute([$hash, $p['id_mesa'], $p['id_personero'], $rowExist['id']]);
+                    $actualizados++;
+                } else {
+                    $pdo->prepare("INSERT INTO usuarios (username, password_hash, rol, id_mesa, id_personero) VALUES (?, ?, 'DIGITADOR', ?, ?)")
+                        ->execute([$username, $hash, $p['id_mesa'], $p['id_personero']]);
+                    $creados++;
+                }
+
+                $lista[] = [
+                    'id_mesa' => $p['id_mesa'],
+                    'nombres_apellidos' => $p['nombres_apellidos'],
+                    'tipo' => $p['tipo'],
+                    'username' => $username,
+                    'password' => $passwordPlano
+                ];
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => "Proceso completado: $creados creados, $actualizados actualizados.",
+                'creados' => $creados,
+                'actualizados' => $actualizados,
+                'credenciales' => $lista
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Error al generar usuarios: ' . $e->getMessage()]);
         }
         exit;
     }

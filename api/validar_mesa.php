@@ -12,6 +12,12 @@ if (empty($id_mesa)) {
     exit;
 }
 
+if (strtoupper($_SESSION['rol'] ?? '') === 'DIGITADOR' && !empty($_SESSION['id_mesa']) && $_SESSION['id_mesa'] !== $id_mesa) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => "Acceso denegado: solo tienes permiso para digitar tu mesa asignada (N° {$_SESSION['id_mesa']})."]);
+    exit;
+}
+
 // ── Verificar si la tabla personero existe antes de hacer el JOIN ──
 $personeroTableExists = false;
 try {

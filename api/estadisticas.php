@@ -3,7 +3,8 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 require_once 'db.php';
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['user_id'])) {
+$esVivo = isset($_GET['vivo']) && $_GET['vivo'] === '1';
+if (!isset($_SESSION['user_id']) && !$esVivo) {
     http_response_code(401);
     echo json_encode(['error' => 'No autorizado']);
     exit;

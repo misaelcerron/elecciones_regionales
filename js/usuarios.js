@@ -23,6 +23,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inicializar
     cargarUsuarios();
+    inicializarEnlacesDirectos();
+
+    const btnGenPers = document.getElementById('btnGenerarPersoneros');
+    if (btnGenPers) {
+        btnGenPers.addEventListener('click', generarUsuariosPersoneros);
+    }
+    const btnCloseCred = document.getElementById('btnCloseCredModal');
+    if (btnCloseCred) {
+        btnCloseCred.addEventListener('click', () => {
+            document.getElementById('credencialesModal')?.classList.remove('show');
+        });
+    }
 
     // Eventos Filtros y Búsqueda
     searchInput.addEventListener('input', renderTable);
@@ -178,6 +190,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 roleClass = 'invitado';
                 roleLabel = '📊 INVITADO';
                 permDesc = 'Solo visualización de estadísticas en barras';
+            } else if (u.id_mesa) {
+                permDesc = `Solo mesa asignada: N° ${escapeHtml(u.id_mesa)}`;
             }
 
             const fecha = u.created_at ? formatFecha(u.created_at) : '—';
@@ -312,6 +326,61 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             toast.classList.remove('show');
         }, 3500);
+    }
+
+    function inicializarEnlacesDirectos() {
+        const base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+        const lPers = document.getElementById('linkPersoneros');
+        const lSV   = document.getElementById('linkSegundaVuelta');
+        const lDash = document.getElementById('linkDashboardVivo');
+        if (lPers) lPers.value = base + 'personeros.html';
+        if (lSV)   lSV.value   = base + 'segunda_vuelta.html';
+        if (lDash) lDash.value = base + 'dashboard.html?vivo=1';
+    }
+
+    window.copiarEnlace = function(inputId) {
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        inp.select();
+        navigator.clipboard?.writeText(inp.value);
+        showToast('Enlace copiado al portapapeles', 'success');
+    };
+
+    async function generarUsuariosPersoneros() {
+        const btn = document.getElementById('btnGenerarPersoneros');
+        if (btn) { btn.disabled = true; btn.textContent = 'Generando...'; }
+        try {
+            const res = await fetch('api/usuarios.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'generar_personeros' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                cargarUsuarios();
+                const tbodyCred = document.getElementById('credTableBody');
+                const resCred = document.getElementById('credResumen');
+                if (resCred) resCred.textContent = data.message + ' Cada personero tiene acceso únicamente a su mesa asignada.';
+                if (tbodyCred) {
+                    tbodyCred.innerHTML = (data.credenciales || []).map(c => `
+                        <tr>
+                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;"><strong>${escapeHtml(c.id_mesa)}</strong></td>
+                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;">${escapeHtml(c.nombres_apellidos)}</td>
+                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#1d4ed8;font-weight:700;">${escapeHtml(c.username)}</td>
+                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#15803d;font-weight:700;">${escapeHtml(c.password)}</td>
+                        </tr>
+                    `).join('');
+                }
+                document.getElementById('credencialesModal')?.classList.add('show');
+            } else {
+                showToast(data.message || 'No se pudieron generar usuarios', 'error');
+            }
+        } catch (e) {
+            showToast('Error de red al generar usuarios', 'error');
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<span>⚡</span> Generar Usuarios de Personeros'; }
+        }
     }
 
     function escapeHtml(str) {

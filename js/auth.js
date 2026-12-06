@@ -8,6 +8,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    // Permitir acceso público de solo lectura al Dashboard en Tiempo Real con ?vivo=1
+    if (currentPage === 'dashboard.html' && window.location.search.includes('vivo=1')) {
+        window.CURRENT_USER = { authenticated: false, rol: 'INVITADO', username: 'En Vivo', vivo: true };
+        adaptNavbarForRole('INVITADO', currentPage, 'En Vivo');
+        return;
+    }
+
     try {
         const res = await fetch('api/check_auth.php?_=' + new Date().getTime());
         const authData = await res.json();
@@ -19,6 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         window.CURRENT_USER = authData;
+        document.dispatchEvent(new CustomEvent('authReady', { detail: authData }));
         const rol = (authData.rol || 'DIGITADOR').toUpperCase();
 
         // 2. Control estricto de accesos por ROL:

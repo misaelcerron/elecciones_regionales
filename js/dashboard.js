@@ -372,8 +372,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ? mesaFilterSelect.value : '';
 
         try {
+            const vivoParam = window.location.search.includes('vivo=1') ? '&vivo=1' : '';
             const res = await fetch(
-                `api/estadisticas.php?id_tipo_eleccion=${idTipoEleccion}&distrito=${encodeURIComponent(distritoSeleccionado)}&local_votacion=${encodeURIComponent(localSeleccionado)}&id_mesa=${encodeURIComponent(mesaSeleccionado)}&_=${Date.now()}`
+                `api/estadisticas.php?id_tipo_eleccion=${idTipoEleccion}&distrito=${encodeURIComponent(distritoSeleccionado)}&local_votacion=${encodeURIComponent(localSeleccionado)}&id_mesa=${encodeURIComponent(mesaSeleccionado)}${vivoParam}&_=${Date.now()}`
             );
             const data = await res.json();
             if (data.error) throw new Error(data.error);

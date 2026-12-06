@@ -39,7 +39,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindMesaLookup();
     bindLimpiarProceso();
     document.getElementById('actaForm').addEventListener('submit', handleSubmit);
+
+    if (window.CURRENT_USER && window.CURRENT_USER.id_mesa) {
+        aplicarMesaAsignadaApp(window.CURRENT_USER.id_mesa);
+    }
 });
+
+document.addEventListener('authReady', (e) => {
+    const u = e.detail;
+    if (u && u.id_mesa) {
+        aplicarMesaAsignadaApp(u.id_mesa);
+    }
+});
+
+function aplicarMesaAsignadaApp(idMesa) {
+    if (!inputMesa || !idMesa) return;
+    inputMesa.value = idMesa;
+    inputMesa.readOnly = true;
+    inputMesa.title = 'Mesa asignada a tu usuario de personero';
+    validarMesa(idMesa);
+}
 
 /* ════════════════════════════════════════════════════════════
    CARGA DE ORGANIZACIONES POLÍTICAS

@@ -30,7 +30,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindInputListeners();
     bindStepButtons();
     document.getElementById('segundaVueltaForm').addEventListener('submit', handleSubmit);
+
+    if (window.CURRENT_USER && window.CURRENT_USER.id_mesa) {
+        aplicarMesaAsignada(window.CURRENT_USER.id_mesa);
+    }
 });
+
+document.addEventListener('authReady', (e) => {
+    const u = e.detail;
+    if (u && u.id_mesa) {
+        aplicarMesaAsignada(u.id_mesa);
+    }
+});
+
+function aplicarMesaAsignada(idMesa) {
+    if (!inputMesa || !idMesa) return;
+    inputMesa.value = idMesa;
+    inputMesa.readOnly = true;
+    inputMesa.style.background = '#f0fdf4';
+    inputMesa.title = 'Mesa asignada a tu usuario de personero';
+    validarMesa(idMesa);
+}
 
 async function cargarOrganizacionesSegundaVuelta() {
     try {

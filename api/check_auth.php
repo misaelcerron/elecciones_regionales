@@ -9,7 +9,8 @@ if (isset($_SESSION['user_id'])) {
         'authenticated' => true,
         'user_id' => $_SESSION['user_id'],
         'username' => $_SESSION['username'],
-        'rol' => $rol
+        'rol' => $rol,
+        'id_mesa' => $_SESSION['id_mesa'] ?? null
     ]);
 } else {
     echo json_encode([

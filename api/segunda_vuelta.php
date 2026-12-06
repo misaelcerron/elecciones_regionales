@@ -138,6 +138,12 @@ function validarMesaSegundaVuelta() {
         exit;
     }
 
+    if (strtoupper($_SESSION['rol'] ?? '') === 'DIGITADOR' && !empty($_SESSION['id_mesa']) && $_SESSION['id_mesa'] !== $id_mesa) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => "Acceso denegado: solo tienes permiso para digitar tu mesa asignada (N° {$_SESSION['id_mesa']})."]);
+        exit;
+    }
+
     $personeroTableExists = false;
     try {
         $pdo->query("SELECT 1 FROM personero LIMIT 1");
@@ -271,6 +277,11 @@ function guardarActaSegundaVuelta() {
     }
 
     $id_mesa = trim($data['id_mesa']);
+    if (strtoupper($_SESSION['rol'] ?? '') === 'DIGITADOR' && !empty($_SESSION['id_mesa']) && $_SESSION['id_mesa'] !== $id_mesa) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => "Acceso denegado: solo puedes registrar votos de tu mesa asignada (N° {$_SESSION['id_mesa']})."]);
+        return;
+    }
     $electores_habiles = (int)($data['electores_habiles'] ?? 0);
     $total_votaron = (int)($data['total_votaron'] ?? 0);
     $blancos = (int)($data['votos_blancos'] ?? 0);

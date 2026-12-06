@@ -457,9 +457,45 @@
                 <h1 class="page-title">Gestión de Usuarios</h1>
                 <p class="page-sub">Crea y administra cuentas con roles específicos: <strong>Digitadores</strong> (solo ingreso de votos), <strong>Invitados</strong> (solo estadísticas en barras) y <strong>Administradores</strong>.</p>
             </div>
-            <button class="btn-primary" id="btnNuevoUsuario">
-                <span>➕</span> Nuevo Usuario
-            </button>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+                <button class="btn-primary" id="btnGenerarPersoneros" style="background:linear-gradient(135deg,#16a34a,#15803d);border:none;">
+                    <span>⚡</span> Generar Usuarios de Personeros
+                </button>
+                <button class="btn-primary" id="btnNuevoUsuario">
+                    <span>➕</span> Nuevo Usuario
+                </button>
+            </div>
+        </div>
+
+        <!-- ENLACES DIRECTOS -->
+        <div style="background:#ffffff;border:1px solid rgba(15,23,42,0.09);border-radius:16px;padding:1.15rem 1.35rem;margin-bottom:1.5rem;box-shadow:0 4px 16px rgba(15,23,42,0.04);">
+            <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#2563eb;margin-bottom:0.75rem;">🔗 Enlaces Directos del Sistema</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;">
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.75rem 0.9rem;">
+                    <div style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:0.25rem;">👤 Registro de Datos de Personeros</div>
+                    <div style="display:flex;gap:0.45rem;align-items:center;">
+                        <input type="text" readonly id="linkPersoneros" class="sel" style="flex:1;font-size:0.76rem;padding:0.35rem 0.55rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;">
+                        <button type="button" onclick="copiarEnlace('linkPersoneros')" style="padding:0.35rem 0.65rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:0.75rem;font-weight:700;">Copiar</button>
+                        <a href="personeros.html" target="_blank" style="padding:0.35rem 0.65rem;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:0.75rem;font-weight:700;">Abrir</a>
+                    </div>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.75rem 0.9rem;">
+                    <div style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:0.25rem;">🏆 Ingreso de Votos (Personeros 2da Vuelta)</div>
+                    <div style="display:flex;gap:0.45rem;align-items:center;">
+                        <input type="text" readonly id="linkSegundaVuelta" class="sel" style="flex:1;font-size:0.76rem;padding:0.35rem 0.55rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;">
+                        <button type="button" onclick="copiarEnlace('linkSegundaVuelta')" style="padding:0.35rem 0.65rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:0.75rem;font-weight:700;">Copiar</button>
+                        <a href="segunda_vuelta.html" target="_blank" style="padding:0.35rem 0.65rem;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:0.75rem;font-weight:700;">Abrir</a>
+                    </div>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.75rem 0.9rem;">
+                    <div style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:0.25rem;">📊 Dashboard Conteo en Tiempo Real</div>
+                    <div style="display:flex;gap:0.45rem;align-items:center;">
+                        <input type="text" readonly id="linkDashboardVivo" class="sel" style="flex:1;font-size:0.76rem;padding:0.35rem 0.55rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;">
+                        <button type="button" onclick="copiarEnlace('linkDashboardVivo')" style="padding:0.35rem 0.65rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:0.75rem;font-weight:700;">Copiar</button>
+                        <a href="dashboard.html?vivo=1" target="_blank" style="padding:0.35rem 0.65rem;border-radius:8px;background:#7c3aed;color:#fff;text-decoration:none;font-size:0.75rem;font-weight:700;">Abrir</a>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- TARJETAS DE RESUMEN POR ROL -->
@@ -530,6 +566,30 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- MODAL CREDENCIALES GENERADAS -->
+    <div class="modal-backdrop" id="credencialesModal">
+        <div class="modal-card" style="max-width:740px;width:95%;">
+            <div class="modal-header">
+                <h3 class="modal-title">✅ Usuarios de Personeros Generados</h3>
+                <button class="btn-action" id="btnCloseCredModal">✕</button>
+            </div>
+            <div style="padding:1rem;max-height:60vh;overflow-y:auto;">
+                <p id="credResumen" style="font-size:0.86rem;color:#475569;margin-bottom:0.85rem;"></p>
+                <table style="width:100%;border-collapse:collapse;font-size:0.83rem;">
+                    <thead>
+                        <tr style="background:#f8fafc;text-align:left;">
+                            <th style="padding:0.55rem;border-bottom:1px solid #e2e8f0;">Mesa</th>
+                            <th style="padding:0.55rem;border-bottom:1px solid #e2e8f0;">Personero</th>
+                            <th style="padding:0.55rem;border-bottom:1px solid #e2e8f0;">Usuario</th>
+                            <th style="padding:0.55rem;border-bottom:1px solid #e2e8f0;">Contraseña</th>
+                        </tr>
+                    </thead>
+                    <tbody id="credTableBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
