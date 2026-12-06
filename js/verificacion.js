@@ -7,7 +7,11 @@ let currentActaId = null;
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('filterTipo').addEventListener('change', cargarActas);
     document.getElementById('filterEstado').addEventListener('change', cargarActas);
+    document.getElementById('filterDistrito')?.addEventListener('change', onDistritoChange);
+    document.getElementById('filterLocal')?.addEventListener('change', renderTabla);
     document.getElementById('filterMesa').addEventListener('input', renderTabla);
+    document.getElementById('btnDescargarZip')?.addEventListener('click', descargarBloqueZip);
+    document.getElementById('btnImprimirBloque')?.addEventListener('click', imprimirBloquePdf);
     document.getElementById('btnRefresh').addEventListener('click', cargarActas);
     document.getElementById('btnCloseModal').addEventListener('click', cerrarModal);
     document.getElementById('btnAprobarActa').addEventListener('click', aprobarActa);
@@ -31,6 +35,7 @@ async function cargarActas() {
         const json = await res.json();
         if (json.success) {
             actasList = json.data || [];
+            poblarFiltrosUbicacion();
             renderTabla();
         } else {
             tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#dc2626;">${esc(json.message)}</td></tr>`;
@@ -40,10 +45,57 @@ async function cargarActas() {
     }
 }
 
-function renderTabla() {
+function poblarFiltrosUbicacion() {
+    const selDist = document.getElementById('filterDistrito');
+    const selLoc  = document.getElementById('filterLocal');
+    if (!selDist || !selLoc) return;
+
+    const prevDist = selDist.value;
+    const distritos = [...new Set(actasList.map(a => a.distrito).filter(Boolean))].sort();
+    selDist.innerHTML = '<option value="TODOS">Todos los distritos</option>' +
+        distritos.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+    if (distritos.includes(prevDist)) selDist.value = prevDist;
+
+    actualizarLocalesPorDistrito();
+}
+
+function onDistritoChange() {
+    actualizarLocalesPorDistrito();
+    renderTabla();
+}
+
+function actualizarLocalesPorDistrito() {
+    const selDist = document.getElementById('filterDistrito');
+    const selLoc  = document.getElementById('filterLocal');
+    if (!selDist || !selLoc) return;
+    const dist = selDist.value;
+    const prevLoc = selLoc.value;
+    const locales = [...new Set(
+        actasList
+            .filter(a => dist === 'TODOS' || a.distrito === dist)
+            .map(a => a.local_votacion)
+            .filter(Boolean)
+    )].sort();
+    selLoc.innerHTML = '<option value="TODOS">Todos los locales</option>' +
+        locales.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+    if (locales.includes(prevLoc)) selLoc.value = prevLoc;
+}
+
+function obtenerActasFiltradas() {
     const q = document.getElementById('filterMesa').value.trim().toLowerCase();
+    const dist = document.getElementById('filterDistrito')?.value || 'TODOS';
+    const loc  = document.getElementById('filterLocal')?.value || 'TODOS';
+    return actasList.filter(a => {
+        if (q && !String(a.id_mesa).toLowerCase().includes(q)) return false;
+        if (dist !== 'TODOS' && a.distrito !== dist) return false;
+        if (loc !== 'TODOS' && a.local_votacion !== loc) return false;
+        return true;
+    });
+}
+
+function renderTabla() {
     const tbody = document.getElementById('verifTableBody');
-    const filtered = actasList.filter(a => !q || String(a.id_mesa).toLowerCase().includes(q));
+    const filtered = obtenerActasFiltradas();
 
     if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#64748b;">No hay actas para mostrar.</td></tr>';
@@ -206,6 +258,74 @@ async function guardarCorreccion() {
     } else {
         alert(json.message || 'Error al guardar corrección');
     }
+}
+
+function descargarBloqueZip() {
+    const tipo = document.getElementById('filterTipo').value;
+    const dist = document.getElementById('filterDistrito')?.value || 'TODOS';
+    const loc  = document.getElementById('filterLocal')?.value || 'TODOS';
+    const doc  = document.getElementById('downloadDocType')?.value || 'ambos';
+
+    const url = `api/descargar_evidencias.php?id_tipo_eleccion=${encodeURIComponent(tipo)}&distrito=${encodeURIComponent(dist)}&local_votacion=${encodeURIComponent(loc)}&doc=${encodeURIComponent(doc)}`;
+    window.location.href = url;
+}
+
+function imprimirBloquePdf() {
+    const rows = obtenerActasFiltradas().filter(a => a.foto_hoja_conteo || a.foto_acta);
+    if (rows.length === 0) {
+        alert('No hay hojas de conteo ni actas con fotografía para los filtros seleccionados.');
+        return;
+    }
+
+    const dist = document.getElementById('filterDistrito')?.value || 'TODOS';
+    const loc  = document.getElementById('filterLocal')?.value || 'TODOS';
+    const doc  = document.getElementById('downloadDocType')?.value || 'ambos';
+    const fechaStr = new Date().toLocaleString('es-PE');
+
+    const cardsHtml = rows.map(a => {
+        const showHoja = (doc === 'ambos' || doc === 'hoja_conteo') && a.foto_hoja_conteo;
+        const showActa = (doc === 'ambos' || doc === 'acta') && a.foto_acta;
+        if (!showHoja && !showActa) return '';
+
+        return `
+            <div class="mesa-block">
+                <div class="mesa-head">
+                    <strong>Mesa N° ${esc(a.id_mesa)}</strong> · ${esc(a.distrito || 'Sin Distrito')} ${a.local_votacion ? '· ' + esc(a.local_votacion) : ''} · Votaron: ${a.total_ciudadanos_votaron ?? 0}
+                </div>
+                <div class="imgs-grid">
+                    ${showHoja ? `<div class="img-col"><div class="img-lbl">HOJA DE CONTEO</div><img src="${esc(a.foto_hoja_conteo)}"></div>` : ''}
+                    ${showActa ? `<div class="img-col"><div class="img-lbl">ACTA ELECTORAL</div><img src="${esc(a.foto_acta)}"></div>` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const win = window.open('', '_blank', 'width=1024,height=760');
+    win.document.write(`
+        <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Bloque de Hojas de Conteo y Actas</title>
+        <style>
+            body{font-family:Arial,sans-serif;color:#0f172a;padding:18px;margin:0;}
+            .top{border-bottom:2px solid #1d4ed8;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;}
+            .mesa-block{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:16px;page-break-inside:avoid;}
+            .mesa-head{background:#f1f5f9;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:8px;}
+            .imgs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;}
+            .img-col{text-align:center;}
+            .img-lbl{font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;}
+            .img-col img{max-width:100%;max-height:360px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;}
+        </style></head><body>
+        <div class="top">
+            <div>
+                <h2 style="margin:0;font-size:16px;">Archivo en Bloque: Hojas de Conteo y Actas Electorales</h2>
+                <div style="font-size:12px;color:#475569;">Distrito: <strong>${esc(dist)}</strong> · Local: <strong>${esc(loc)}</strong></div>
+            </div>
+            <div style="font-size:11px;color:#475569;">Emitido: ${esc(fechaStr)}</div>
+        </div>
+        ${cardsHtml}
+        </body></html>
+    `);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
 }
 
 function esc(str) {

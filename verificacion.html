@@ -118,9 +118,24 @@
                 <option value="OBSERVADA">Observadas</option>
                 <option value="CONTABILIZADA">Contabilizadas (Verificadas)</option>
             </select>
+            <select id="filterDistrito" class="sel">
+                <option value="TODOS">Todos los distritos</option>
+            </select>
+            <select id="filterLocal" class="sel" style="max-width:240px;">
+                <option value="TODOS">Todos los locales</option>
+            </select>
             <input type="text" id="filterMesa" class="inp-search" placeholder="Buscar N° mesa...">
         </div>
-        <button type="button" id="btnRefresh" class="btn-action">🔄 Actualizar</button>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <select id="downloadDocType" class="sel">
+                <option value="ambos">Hojas de Conteo + Actas</option>
+                <option value="hoja_conteo">Solo Hojas de Conteo</option>
+                <option value="acta">Solo Actas Electorales</option>
+            </select>
+            <button type="button" id="btnDescargarZip" class="btn-action" style="background:rgba(22,163,74,0.12);border-color:rgba(22,163,74,0.35);color:#15803d;">📦 Descargar ZIP</button>
+            <button type="button" id="btnImprimirBloque" class="btn-action" style="background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.35);color:#6d28d9;">🖨️ Imprimir Bloque</button>
+            <button type="button" id="btnRefresh" class="btn-action">🔄 Actualizar</button>
+        </div>
     </div>
 
     <div class="table-card" style="overflow-x:auto;">
@@ -197,6 +212,6 @@
 </div>
 
 <script src="js/auth.js?v=45"></script>
-<script src="js/verificacion.js?v=2"></script>
+<script src="js/verificacion.js?v=3"></script>
 </body>
 </html>
