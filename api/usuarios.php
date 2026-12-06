@@ -264,6 +264,9 @@ if ($method === 'POST') {
     // 4. GENERAR USUARIOS DESDE PERSONEROS
     if ($action === 'generar_personeros') {
         try {
+            // Eliminar cuentas de personeros que ya no existen en la tabla personero
+            $pdo->exec("DELETE FROM usuarios WHERE rol = 'DIGITADOR' AND id_personero IS NOT NULL AND id_personero NOT IN (SELECT id_personero FROM personero)");
+
             $stmtPers = $pdo->query("SELECT id_personero, nombres_apellidos, id_mesa, tipo FROM personero ORDER BY id_mesa ASC, id_personero ASC");
             $personeros = $stmtPers->fetchAll(PDO::FETCH_ASSOC);
 
@@ -312,13 +315,33 @@ if ($method === 'POST') {
                 $passwordPlano = $username . '@';
                 $hash = password_hash($passwordPlano, PASSWORD_DEFAULT);
 
-                $stmtExist2 = $pdo->prepare("SELECT id FROM usuarios WHERE username = ?");
-                $stmtExist2->execute([$username]);
-                $rowExist = $stmtExist2->fetch();
+                // Buscar si ya existe usuario por username O por id_personero
+                $stmtByPers = $pdo->prepare("SELECT id FROM usuarios WHERE id_personero = ? ORDER BY id ASC");
+                $stmtByPers->execute([$p['id_personero']]);
+                $rowsByPers = $stmtByPers->fetchAll(PDO::FETCH_COLUMN);
 
-                if ($rowExist) {
+                $stmtByUser = $pdo->prepare("SELECT id FROM usuarios WHERE username = ?");
+                $stmtByUser->execute([$username]);
+                $idByUser = $stmtByUser->fetchColumn();
+
+                if ($idByUser) {
+                    // Actualizar el usuario con ese username y eliminar duplicados antiguos del mismo id_personero
                     $pdo->prepare("UPDATE usuarios SET password_hash = ?, rol = 'DIGITADOR', id_mesa = ?, id_personero = ? WHERE id = ?")
-                        ->execute([$hash, $p['id_mesa'], $p['id_personero'], $rowExist['id']]);
+                        ->execute([$hash, $p['id_mesa'], $p['id_personero'], $idByUser]);
+                    foreach ($rowsByPers as $oldId) {
+                        if ((int)$oldId !== (int)$idByUser) {
+                            $pdo->prepare("DELETE FROM usuarios WHERE id = ?")->execute([$oldId]);
+                        }
+                    }
+                    $actualizados++;
+                } elseif (!empty($rowsByPers)) {
+                    // El personero cambió de nombre: actualizar su usuario existente con el nuevo username
+                    $keepId = (int)$rowsByPers[0];
+                    $pdo->prepare("UPDATE usuarios SET username = ?, password_hash = ?, rol = 'DIGITADOR', id_mesa = ? WHERE id = ?")
+                        ->execute([$username, $hash, $p['id_mesa'], $keepId]);
+                    for ($i = 1; $i < count($rowsByPers); $i++) {
+                        $pdo->prepare("DELETE FROM usuarios WHERE id = ?")->execute([$rowsByPers[$i]]);
+                    }
                     $actualizados++;
                 } else {
                     $pdo->prepare("INSERT INTO usuarios (username, password_hash, rol, id_mesa, id_personero) VALUES (?, ?, 'DIGITADOR', ?, ?)")
