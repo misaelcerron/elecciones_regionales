@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await cargarOrganizacionesSegundaVuelta();
     bindMesaLookup();
     bindInputListeners();
+    bindStepButtons();
     document.getElementById('segundaVueltaForm').addEventListener('submit', handleSubmit);
 });
 
@@ -55,30 +56,33 @@ function renderPartidosSegundaVuelta() {
     const cont = document.getElementById('svPartidosContainer');
     if (!cont) return;
 
-    cont.innerHTML = orgsSegundaVuelta.map(org => {
+    cont.innerHTML = orgsSegundaVuelta.map((org, idx) => {
         const logoHtml = org.simbolo_url
-            ? `<img src="${esc(org.simbolo_url)}" alt="${esc(org.nombre)}" style="width:46px;height:46px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,0.06);padding:2px;" onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.6rem;\\'>🏛</span>'">`
-            : `<span style="font-size:1.6rem;">🏛</span>`;
+            ? `<img src="${esc(org.simbolo_url)}" alt="${esc(org.nombre)}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.65rem;\\'>🏛</span>'">`
+            : `<span style="font-size:1.65rem;">🏛</span>`;
 
         const siglasHtml = org.siglas
-            ? `<span style="font-size:0.72rem;font-weight:700;color:var(--text-2);background:rgba(0,0,0,0.06);padding:0.15rem 0.45rem;border-radius:6px;">${esc(org.siglas)}</span>`
+            ? `<span class="sv-party-siglas">${esc(org.siglas)}</span>`
             : '';
 
+        const inputId = `sv_voto_${org.id_partido}`;
+
         return `
-        <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;" onmouseover="this.style.background='rgba(0, 0, 0, 0.03)'" onmouseout="this.style.background='transparent'">
-            <td style="padding: 0.85rem 1rem;">
-                <div style="display: flex; align-items: center; gap: 0.85rem;">
-                    <div style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${logoHtml}</div>
-                    <div>
-                        <div style="font-size: 1rem; font-weight: 800; color: var(--text);">${esc(org.nombre)}</div>
-                        ${siglasHtml}
-                    </div>
+        <div class="sv-party-card">
+            <div class="sv-party-head">
+                <div class="sv-party-logo">${logoHtml}</div>
+                <div style="min-width:0;flex:1;">
+                    <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;margin-bottom:0.15rem;">Opción ${idx + 1} · Presidencia Regional</div>
+                    <div class="sv-party-name">${esc(org.nombre)}</div>
+                    ${siglasHtml}
                 </div>
-            </td>
-            <td style="padding: 0.75rem; border-left: 1px solid var(--border); text-align: center; vertical-align: middle;">
-                <input type="number" class="sv-vote-input party-input" id="sv_voto_${org.id_partido}" data-partido="${org.id_partido}" value="0" min="0" inputmode="numeric">
-            </td>
-        </tr>`;
+            </div>
+            <div class="vote-counter">
+                <button type="button" class="btn-step minus" data-step-target="${inputId}">−</button>
+                <input type="number" class="vote-value party-input" id="${inputId}" data-partido="${org.id_partido}" value="0" min="0" inputmode="numeric">
+                <button type="button" class="btn-step plus" data-step-target="${inputId}">+</button>
+            </div>
+        </div>`;
     }).join('');
 
     bindPartyInputs();
@@ -91,6 +95,21 @@ function bindPartyInputs() {
             validateMath();
         });
         inp.addEventListener('focus', function () { this.select(); });
+    });
+}
+
+function bindStepButtons() {
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-step');
+        if (!btn || btn.disabled) return;
+        const targetId = btn.dataset.stepTarget;
+        const inp = document.getElementById(targetId);
+        if (!inp || inp.disabled) return;
+        let val = parseInt(inp.value, 10) || 0;
+        if (btn.classList.contains('plus')) val += 1;
+        if (btn.classList.contains('minus')) val = Math.max(0, val - 1);
+        inp.value = val;
+        inp.dispatchEvent(new Event('input'));
     });
 }
 
@@ -133,6 +152,7 @@ function bindMesaLookup() {
         actaBloqueada = false;
         resetMesaState();
         inputElect.value = '';
+        inputMesa.classList.remove('mesa-ok', 'mesa-err');
         mesaChip.classList.remove('visible');
         escrutinioSection.style.display = 'none';
         validacionSection.style.display = 'none';
@@ -154,6 +174,8 @@ async function validarMesa(nro) {
             const m = json.data;
             mesaValida = true;
             inputElect.value = m.electores_habiles > 0 ? m.electores_habiles : '';
+            inputMesa.classList.remove('mesa-err');
+            inputMesa.classList.add('mesa-ok');
 
             const distParts = [m.distrito, m.provincia, m.departamento].filter(Boolean);
             const distLabel = distParts.length > 0 ? distParts[0] : '';
@@ -203,18 +225,22 @@ async function validarMesa(nro) {
             validateMath();
         } else {
             mesaValida = false;
+            inputMesa.classList.remove('mesa-ok');
+            inputMesa.classList.add('mesa-err');
             document.getElementById('personeroBox').style.display = 'none';
             setMesaFeedback('err', `⚠️ ${json.message || 'Mesa no existe'}`);
         }
     } catch (e) {
         mesaValida = false;
+        inputMesa.classList.remove('mesa-ok');
+        inputMesa.classList.add('mesa-err');
         document.getElementById('personeroBox').style.display = 'none';
         setMesaFeedback('err', '⚠️ Error de conexión');
     }
 }
 
 function setInputsDisabled(disabled) {
-    document.querySelectorAll('#escrutinioSection input').forEach(el => {
+    document.querySelectorAll('#escrutinioSection input, #escrutinioSection .btn-step').forEach(el => {
         el.disabled = disabled;
     });
     const btnAuto = document.getElementById('btnSvAutoVotaron');
@@ -261,7 +287,7 @@ function validateMath() {
     document.getElementById('svValTxtVotantes').textContent = totalVotaron;
 
     if (actaBloqueada) {
-        setValBox('ok', '🔒', `Registrada <button type="button" onclick="window.desbloquearSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:2px 10px;margin-left:10px;border:1px solid rgba(255,159,10,0.6);border-radius:12px;background:rgba(255,159,10,0.15);color:#d97706;font-weight:700;">Editar</button>`);
+        setValBox('ok', '🔒', `Registrada <button type="button" onclick="window.desbloquearSegundaVuelta()" style="cursor:pointer;font-size:0.78rem;padding:3px 10px;margin-left:10px;border:1px solid rgba(217,119,6,0.5);border-radius:99px;background:rgba(217,119,6,0.12);color:#b45309;font-weight:700;">Editar</button>`);
         btnSubmit.innerHTML = 'Acta Ya Registrada 🔒';
         btnSubmit.disabled = true;
         updateSteps(3);
@@ -282,7 +308,7 @@ function validateMath() {
     if (totalVotaron === 0 && sumaTotalVotos === 0) {
         setValBox('neutral', '⏳', 'Sin datos');
     } else if (totalVotaron === 0 && sumaTotalVotos > 0) {
-        setValBox('err', '⚠️', `Votos=${sumaTotalVotos}, Votaron=0 <button type="button" onclick="window.fijarVotantes(${sumaTotalVotos})" style="cursor:pointer;font-size:0.75rem;padding:2px 6px;border:1px solid #ccc;border-radius:4px;margin-left:6px;">Usar ${sumaTotalVotos}</button>`);
+        setValBox('err', '⚠️', `Votos=${sumaTotalVotos}, Votaron=0 <button type="button" onclick="window.fijarVotantes(${sumaTotalVotos})" style="cursor:pointer;font-size:0.75rem;padding:2px 8px;border:1px solid #cbd5e1;border-radius:6px;margin-left:6px;background:#fff;">Usar ${sumaTotalVotos}</button>`);
     } else if (electoresHab > 0 && totalVotaron > electoresHab) {
         setValBox('err', '⚠️', `Votaron (${totalVotaron}) > Padrón (${electoresHab})`);
     } else if (sumaTotalVotos !== totalVotaron) {
@@ -374,6 +400,7 @@ async function handleSubmit(e) {
             mostrarToast('✓ Acta de Segunda Vuelta guardada correctamente', 'success');
             document.getElementById('segundaVueltaForm').reset();
             inputMesa.value = '';
+            inputMesa.classList.remove('mesa-ok', 'mesa-err');
             mesaValida = false;
             actaBloqueada = false;
             resetMesaState();

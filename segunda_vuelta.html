@@ -9,118 +9,615 @@
     <title>Segunda Vuelta Regional | Sistema Electoral ODPE PASCO</title>
     <meta name="description" content="Registro de votos de Segunda Vuelta para Presidencia Regional. Elecciones Regionales 2026 - ODPE Pasco.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=12">
     <style>
-        .mesa-feedback {
-            margin-top: 0.55rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: none;
-            align-items: center;
-            gap: 0.4rem;
-            padding: 0.55rem 0.85rem;
-            border-radius: 10px;
-            animation: feedIn 0.3s cubic-bezier(0.34,1.4,0.64,1);
+        :root {
+            --bg-page: #f4f7fb;
+            --card-bg: #ffffff;
+            --surface-soft: #f8fafc;
+            --border-soft: rgba(15, 23, 42, 0.09);
+            --border-focus: #2563eb;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.10);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --ok: #16a34a;
+            --ok-bg: rgba(22, 163, 74, 0.10);
+            --warn: #d97706;
+            --warn-bg: rgba(217, 119, 6, 0.10);
+            --err: #dc2626;
+            --err-bg: rgba(220, 38, 38, 0.10);
+            --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06);
         }
-        @keyframes feedIn {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        body {
+            background: var(--bg-page) !important;
+            color: var(--text-main) !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
         }
-        .mesa-feedback.ok {
-            display: flex;
-            background: rgba(22,163,74,0.1);
-            border: 0.5px solid rgba(22,163,74,0.25);
-            color: var(--ok);
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 360px;
+            background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
         }
-        .mesa-feedback.err {
-            display: flex;
-            background: rgba(220,38,38,0.1);
-            border: 0.5px solid rgba(220,38,38,0.25);
-            color: var(--err);
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 90px 1.25rem 4rem;
         }
-        .mesa-feedback.loading {
-            display: flex;
-            background: rgba(0, 0, 0, 0.04);
-            border: 0.5px solid var(--border);
-            color: var(--text-2);
+
+        .page-eyebrow {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.35rem;
         }
-        .field-input.mesa-ok {
-            border-color: rgba(22,163,74,0.5) !important;
-            background: rgba(22,163,74,0.06) !important;
-            box-shadow: 0 0 0 3px rgba(22,163,74,0.18) !important;
+
+        .page-title {
+            font-size: clamp(1.65rem, 3vw, 2.25rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+            line-height: 1.15;
+            margin-bottom: 0.35rem;
         }
-        .field-input.mesa-err {
-            border-color: rgba(220,38,38,0.55) !important;
-            background: rgba(220,38,38,0.06) !important;
-            box-shadow: 0 0 0 3px rgba(220,38,38,0.18) !important;
+
+        .page-sub {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
         }
-        .sv-banner {
+
+        /* ── HERO DUEL BANNER ── */
+        .sv-hero {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 1rem;
-            background: linear-gradient(135deg, rgba(0,113,227,0.12), rgba(175,82,222,0.10));
-            border: 1px solid rgba(0,113,227,0.28);
-            border-radius: 16px;
-            padding: 1rem 1.25rem;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+            border: 1px solid rgba(37, 99, 235, 0.18);
+            border-radius: 18px;
+            padding: 1rem 1.35rem;
             margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.07);
         }
+
         .sv-badge {
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            color: #0071e3;
-            background: rgba(0,113,227,0.12);
-            border: 1px solid rgba(0,113,227,0.3);
-            padding: 0.3rem 0.75rem;
+            color: #1d4ed8;
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            padding: 0.38rem 0.85rem;
             border-radius: 99px;
         }
-        .sv-parties-pill {
+
+        .sv-duel {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.65rem;
             flex-wrap: wrap;
-            font-size: 0.82rem;
+            font-size: 0.88rem;
             font-weight: 700;
-            color: var(--text);
+            color: var(--text-main);
         }
+
         .sv-vs {
             font-size: 0.7rem;
             font-weight: 900;
-            color: #af52de;
-            background: rgba(175,82,222,0.12);
-            padding: 0.15rem 0.5rem;
+            color: #7c3aed;
+            background: rgba(124, 58, 237, 0.12);
+            border: 1px solid rgba(124, 58, 237, 0.22);
+            padding: 0.2rem 0.55rem;
             border-radius: 99px;
         }
-        .sv-vote-input {
-            width: 100%;
-            max-width: 180px;
+
+        /* ── STEPS ── */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .step {
+            padding: 0.9rem 0.75rem;
             text-align: center;
-            background: transparent;
-            border: 1px solid rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
-            color: var(--text);
-            font-size: 1.6rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-soft);
+            transition: all 0.22s ease;
+        }
+
+        .step:last-child { border-right: none; }
+
+        .step.active {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--accent);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 0.45rem;
+            font-size: 0.75rem;
             font-weight: 800;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .step.active .step-num {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        /* ── SECTION CARDS ── */
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 1.75rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.45rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 1.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .section-title-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        /* ── FORM FIELDS ── */
+        .fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.15rem;
+        }
+
+        @media (max-width: 640px) {
+            .fields-grid { grid-template-columns: 1fr; }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .field-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .field-input {
+            width: 100%;
+            background: var(--surface-soft);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 600;
             outline: none;
-            padding: 0.5rem;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: all 0.2s ease;
         }
-        .sv-vote-input:focus {
+
+        .field-input::placeholder {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .field-input:focus {
+            background: #ffffff;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+
+        .field-input.mesa-ok {
+            border-color: var(--ok) !important;
+            background: #f0fdf4 !important;
+            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.14) !important;
+        }
+
+        .field-input.mesa-err {
+            border-color: var(--err) !important;
+            background: #fef2f2 !important;
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14) !important;
+        }
+
+        .mesa-feedback {
+            margin-top: 0.35rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: 10px;
+        }
+
+        .mesa-feedback.ok {
+            display: flex;
+            background: var(--ok-bg);
+            border: 1px solid rgba(22, 163, 74, 0.25);
+            color: var(--ok);
+        }
+
+        .mesa-feedback.err {
+            display: flex;
+            background: var(--err-bg);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            color: var(--err);
+        }
+
+        .mesa-feedback.loading {
+            display: flex;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-muted);
+        }
+
+        .mesa-chip {
+            display: none;
+            margin-top: 0.85rem;
+            padding: 0.65rem 1rem;
+            background: var(--ok-bg);
+            border: 1px solid rgba(22, 163, 74, 0.25);
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--ok);
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mesa-chip.visible { display: flex; }
+
+        /* ── CANDIDATE DUEL CARDS ── */
+        .sv-parties-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.15rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 700px) {
+            .sv-parties-grid { grid-template-columns: 1fr; }
+        }
+
+        .sv-party-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1.5px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .sv-party-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .sv-party-card:focus-within {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
         }
-        .sv-vote-input:disabled {
-            opacity: 0.65;
-            background: rgba(0,0,0,0.03);
+
+        .sv-party-head {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .sv-party-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            padding: 4px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .sv-party-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .sv-party-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .sv-party-siglas {
+            display: inline-block;
+            margin-top: 0.3rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+        }
+
+        /* ── VOTE COUNTER STEPPER ── */
+        .vote-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.35rem 0.45rem;
+        }
+
+        .vote-value {
+            flex: 1;
+            text-align: center;
+            font-size: 1.85rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            min-width: 0;
+            -moz-appearance: textfield;
+        }
+
+        .vote-value::-webkit-outer-spin-button,
+        .vote-value::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .vote-value:focus { color: var(--accent); }
+        .vote-value:disabled { color: var(--text-muted); cursor: not-allowed; }
+
+        .btn-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-size: 1.25rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .btn-step:hover:not(:disabled) {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-step.minus:hover:not(:disabled) {
+            background: var(--err-bg);
+            color: var(--err);
+            border-color: rgba(220, 38, 38, 0.35);
+        }
+
+        .btn-step:disabled {
+            opacity: 0.45;
             cursor: not-allowed;
         }
+
+        /* ── OTHER VOTES GRID ── */
+        .other-votes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 700px) {
+            .other-votes-grid { grid-template-columns: 1fr; }
+        }
+
+        .other-card {
+            background: var(--surface-soft);
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .other-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--text-muted);
+        }
+
+        .other-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── TOTALS BAR ── */
+        .sv-totals-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1.5px solid rgba(37, 99, 235, 0.2);
+            border-radius: 16px;
+            padding: 1.15rem 1.25rem;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .sv-totals-bar { grid-template-columns: 1fr; }
+        }
+
+        .sv-total-emitidos-num {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1.1;
+        }
+
+        /* ── VALIDATION BOX & SUBMIT ── */
+        .validation-box {
+            border-radius: 14px;
+            padding: 1rem 1.15rem;
+            background: var(--surface-soft);
+            border: 1.5px solid #cbd5e1;
+            margin-bottom: 1.15rem;
+            transition: all 0.2s ease;
+        }
+
+        .validation-box.ok {
+            background: #f0fdf4;
+            border-color: rgba(22, 163, 74, 0.4);
+            color: #166534;
+        }
+
+        .validation-box.err {
+            background: #fef2f2;
+            border-color: rgba(220, 38, 38, 0.4);
+            color: #991b1b;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.32);
+        }
+
+        .btn-submit:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            padding: 0.9rem 1.3rem;
+            border-radius: 14px;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { background: #15803d; }
+        .toast.error { background: #b91c1c; }
+        .toast.warning { background: #b45309; }
     </style>
 </head>
 <body>
@@ -155,11 +652,11 @@
     <!-- Header -->
     <p class="page-eyebrow">Módulo Electoral · Segunda Vuelta</p>
     <h1 class="page-title">Segunda Vuelta — Presidencia Regional</h1>
-    <p class="page-sub">Registro exclusivo para la Presidencia Regional · Elecciones Regionales 2026 · ODPE Pasco</p>
+    <p class="page-sub">Registro exclusivo de votos para la Presidencia Regional · Elecciones Regionales 2026 · ODPE Pasco</p>
 
-    <div class="sv-banner">
+    <div class="sv-hero">
         <span class="sv-badge">🏆 Solo Presidencia Regional</span>
-        <div class="sv-parties-pill">
+        <div class="sv-duel">
             <span>Partido Frente de la Esperanza 2021</span>
             <span class="sv-vs">VS</span>
             <span>Podemos Perú</span>
@@ -191,15 +688,9 @@
             <div class="fields-grid">
                 <div class="field-group">
                     <label class="field-label" for="id_mesa">Número de Mesa</label>
-                    <div style="position:relative;">
-                        <input type="text" class="field-input" id="id_mesa" name="id_mesa"
-                               placeholder="Ej: 068426" required maxlength="10"
-                               autocomplete="off" inputmode="numeric"
-                               style="padding-right:2.5rem;">
-                        <span id="mesaSpinner" style="position:absolute;right:0.9rem;top:50%;transform:translateY(-50%);display:none;">
-                            <span class="spinner" style="width:14px;height:14px;border-width:1.5px;"></span>
-                        </span>
-                    </div>
+                    <input type="text" class="field-input" id="id_mesa" name="id_mesa"
+                           placeholder="Ej: 068426" required maxlength="10"
+                           autocomplete="off" inputmode="numeric">
                     <div class="mesa-feedback" id="mesaFeedback"></div>
                 </div>
 
@@ -211,23 +702,23 @@
                         <input type="number" class="field-input" id="electores_habiles"
                                placeholder="Ingrese cantidad (Padrón)"
                                required min="1" inputmode="numeric"
-                               style="padding-left:2.4rem;color:var(--ok);font-weight:700;">
-                        <span style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none;">&#x1F4CB;</span>
+                               style="padding-left:2.6rem;color:var(--ok);font-weight:700;">
+                        <span style="position:absolute;left:0.9rem;top:50%;transform:translateY(-50%);font-size:1.05rem;pointer-events:none;">&#x1F4CB;</span>
                     </div>
                 </div>
 
                 <!-- Info del Personero -->
-                <div class="field-group" id="personeroBox" style="display: none; grid-column: 1 / -1; background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.2); border-radius: var(--radius-md); padding: 1rem; margin-top: 0.5rem;">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="field-group" id="personeroBox" style="display: none; grid-column: 1 / -1; background: #f0fdf4; border: 1px solid rgba(22,163,74,0.25); border-radius: 14px; padding: 1rem; margin-top: 0.25rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
                         <div style="font-size: 2rem;">👤</div>
                         <div>
-                            <div style="font-size: 0.75rem; color: var(--success); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.2rem;">
+                            <div style="font-size: 0.72rem; color: var(--ok); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.15rem;">
                                 Personero <span id="personeroTipoLabel">Titular</span> Asignado
                             </div>
-                            <div id="personeroNombreLabel" style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary); line-height: 1.2;"></div>
-                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
-                                DNI: <span id="personeroDniLabel" style="color: var(--text-primary); font-weight: 600;"></span> &nbsp;&middot;&nbsp;
-                                Cel: <span id="personeroCelLabel" style="color: var(--text-primary); font-weight: 600;"></span>
+                            <div id="personeroNombreLabel" style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); line-height: 1.25;"></div>
+                            <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                DNI: <span id="personeroDniLabel" style="color: var(--text-main); font-weight: 700;"></span> &nbsp;&middot;&nbsp;
+                                Cel: <span id="personeroCelLabel" style="color: var(--text-main); font-weight: 700;"></span>
                             </div>
                         </div>
                     </div>
@@ -249,57 +740,60 @@
             </h2>
 
             <!-- Banner de bloqueo cuando ya existe acta -->
-            <div id="alertLockContainer" style="display:none; background:linear-gradient(135deg, rgba(255,159,10,0.2), rgba(220,38,38,0.1)); border:1px solid rgba(255,159,10,0.5); padding:1.25rem; border-radius:12px; margin-bottom:1.5rem; align-items:flex-start; gap:1rem; box-shadow: 0 4px 16px rgba(255,159,10,0.15);">
-                <div style="font-size:2rem; line-height:1;">⚠️</div>
+            <div id="alertLockContainer" style="display:none; background:#fffbeb; border:1px solid rgba(217,119,6,0.35); padding:1rem 1.25rem; border-radius:14px; margin-bottom:1.25rem; align-items:flex-start; gap:0.85rem;">
+                <div style="font-size:1.6rem; line-height:1;">⚠️</div>
                 <div>
-                    <h4 style="color:#d97706; font-size:1rem; margin-bottom:0.3rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">Atención: Acta de Segunda Vuelta ya registrada</h4>
-                    <p id="alertLockText" style="color:var(--text); font-size:0.9rem; line-height:1.5;">Ya existen datos registrados para esta mesa en Segunda Vuelta. Si necesitas corregirlos, haz clic en <strong>Editar</strong> en el Paso 3.</p>
+                    <h4 style="color:#b45309; font-size:0.95rem; margin-bottom:0.2rem; font-weight:800;">Acta de Segunda Vuelta ya registrada</h4>
+                    <p id="alertLockText" style="color:#78350f; font-size:0.86rem; line-height:1.45;">Ya existen datos registrados para esta mesa en Segunda Vuelta. Si necesitas corregirlos, haz clic en <strong>Editar</strong> en el Paso 3.</p>
                 </div>
             </div>
 
-            <div class="table-responsive" style="overflow-x: auto; margin-bottom: 1rem;">
-                <table class="acta-table" style="width: 100%; border-collapse: collapse; background: rgba(0, 0, 0, 0.03); border: 1px solid var(--border); border-radius: var(--r-lg);">
-                    <thead>
-                        <tr>
-                            <th style="padding: 1rem; border-bottom: 1px solid var(--border); text-align: left; width: 60%;">ORGANIZACIONES POLÍTICAS (SEGUNDA VUELTA)</th>
-                            <th style="padding: 1rem; border-bottom: 1px solid var(--border); text-align: center; border-left: 1px solid var(--border);">PRESIDENCIA REGIONAL</th>
-                        </tr>
-                    </thead>
-                    <tbody id="svPartidosContainer">
-                        <!-- Filas generadas por JS (solo las 2 agrupaciones) -->
-                    </tbody>
-                    <tbody>
-                        <tr style="background: rgba(0, 0, 0, 0.01);">
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">VOTOS EN BLANCO</td>
-                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
-                                <input type="number" class="sv-vote-input other-input" id="sv_votos_blancos" value="0" min="0" inputmode="numeric">
-                            </td>
-                        </tr>
-                        <tr style="background: rgba(0, 0, 0, 0.01);">
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">VOTOS NULOS</td>
-                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
-                                <input type="number" class="sv-vote-input other-input" id="sv_votos_nulos" value="0" min="0" inputmode="numeric">
-                            </td>
-                        </tr>
-                        <tr style="background: rgba(0, 0, 0, 0.01);">
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">VOTOS IMPUGNADOS</td>
-                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
-                                <input type="number" class="sv-vote-input other-input" id="sv_votos_impugnados" value="0" min="0" inputmode="numeric">
-                            </td>
-                        </tr>
-                        <tr style="background: rgba(0, 0, 0, 0.05); font-weight: 800;">
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border);">TOTAL DE VOTOS EMITIDOS</td>
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center; color: var(--accent); font-size: 1.6rem;" id="svSumVotos">0</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); font-weight: bold;">TOTAL DE CIUDADANOS QUE VOTARON</td>
-                            <td style="padding: 1rem; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center;">
-                                <input type="number" class="field-input total-votaron-input" id="sv_total_votaron" placeholder="0" required min="0" inputmode="numeric" style="width: 180px; text-align: center; margin: 0 auto; display: block; border-color: rgba(59,130,246,0.5); font-size: 1.5rem; padding: 0.5rem;">
-                                <button type="button" id="btnSvAutoVotaron" style="display:none;background:rgba(0,113,227,0.18);border:0.5px solid rgba(59,130,246,0.45);color:#1d4ed8;padding:0.25rem 0.75rem;border-radius:10px;font-size:0.8rem;font-weight:700;cursor:pointer;margin-top:0.75rem;transition:all 0.2s ease;">⚡ Usar suma (<span id="btnSvAutoVotaronNum">0</span>)</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Tarjetas de las 2 agrupaciones clasificadas -->
+            <div class="sv-parties-grid" id="svPartidosContainer">
+                <!-- Generado por JS -->
+            </div>
+
+            <!-- Otros votos -->
+            <div class="other-votes-grid">
+                <div class="other-card">
+                    <div class="other-label"><span class="other-dot" style="background:#94a3b8;"></span> Votos en Blanco</div>
+                    <div class="vote-counter">
+                        <button type="button" class="btn-step minus" data-step-target="sv_votos_blancos">−</button>
+                        <input type="number" class="vote-value other-input" id="sv_votos_blancos" value="0" min="0" inputmode="numeric">
+                        <button type="button" class="btn-step plus" data-step-target="sv_votos_blancos">+</button>
+                    </div>
+                </div>
+                <div class="other-card">
+                    <div class="other-label" style="color:var(--err);"><span class="other-dot" style="background:var(--err);"></span> Votos Nulos</div>
+                    <div class="vote-counter">
+                        <button type="button" class="btn-step minus" data-step-target="sv_votos_nulos">−</button>
+                        <input type="number" class="vote-value other-input" id="sv_votos_nulos" value="0" min="0" inputmode="numeric">
+                        <button type="button" class="btn-step plus" data-step-target="sv_votos_nulos">+</button>
+                    </div>
+                </div>
+                <div class="other-card">
+                    <div class="other-label" style="color:var(--warn);"><span class="other-dot" style="background:var(--warn);"></span> Votos Impugnados</div>
+                    <div class="vote-counter">
+                        <button type="button" class="btn-step minus" data-step-target="sv_votos_impugnados">−</button>
+                        <input type="number" class="vote-value other-input" id="sv_votos_impugnados" value="0" min="0" inputmode="numeric">
+                        <button type="button" class="btn-step plus" data-step-target="sv_votos_impugnados">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Totales -->
+            <div class="sv-totals-bar">
+                <div>
+                    <div class="field-label" style="margin-bottom:0.25rem;">Total de Votos Emitidos</div>
+                    <div class="sv-total-emitidos-num" id="svSumVotos">0</div>
+                </div>
+                <div>
+                    <label class="field-label" for="sv_total_votaron" style="display:block;margin-bottom:0.35rem;">Total de Ciudadanos que Votaron</label>
+                    <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                        <input type="number" class="field-input total-votaron-input" id="sv_total_votaron" placeholder="0" required min="0" inputmode="numeric" style="max-width:160px;text-align:center;font-size:1.35rem;font-weight:800;padding:0.55rem 0.75rem;">
+                        <button type="button" id="btnSvAutoVotaron" style="display:none;background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.3);color:#1d4ed8;padding:0.45rem 0.85rem;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;">⚡ Usar suma (<span id="btnSvAutoVotaronNum">0</span>)</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -311,14 +805,14 @@
                 Verificación — Segunda Vuelta Regional
             </h2>
 
-            <div class="validation-box neutral" id="svValBox" style="margin-bottom: 1rem; padding: 0.85rem 1rem; font-size: 0.9rem;">
+            <div class="validation-box neutral" id="svValBox">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                     <div>
                         <strong style="margin-right:0.5rem;">Presidencia Regional (2da Vuelta)</strong>
                         <span id="svValIcon">⏳</span>
                         <span id="svValText">Esperando...</span>
                     </div>
-                    <div style="font-size: 0.82rem;">
+                    <div style="font-size: 0.85rem;">
                         Suma: <b id="svValSumVotos">0</b> | Votaron: <b id="svValTxtVotantes">0</b>
                     </div>
                 </div>
@@ -338,6 +832,6 @@
 </div>
 
 <script src="js/auth.js?v=43"></script>
-<script src="js/segunda_vuelta.js?v=1"></script>
+<script src="js/segunda_vuelta.js?v=2"></script>
 </body>
 </html>
