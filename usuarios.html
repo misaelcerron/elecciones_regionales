@@ -583,7 +583,16 @@
                     <button class="btn-action" id="btnCloseCredModal" style="color:#0f172a;background:#f1f5f9;border-color:#cbd5e1;">✕</button>
                 </div>
             </div>
-            <div style="padding:1rem;max-height:68vh;overflow-y:auto;" id="credPrintArea">
+            <div style="padding:1rem;max-height:68vh;overflow-y:auto;">
+                <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;align-items:center;">
+                    <select id="credFilterDistrito" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:0.45rem 0.75rem;font-size:0.82rem;font-weight:600;color:#0f172a;outline:none;">
+                        <option value="TODOS">Todos los distritos</option>
+                    </select>
+                    <select id="credFilterLocal" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:0.45rem 0.75rem;font-size:0.82rem;font-weight:600;color:#0f172a;outline:none;max-width:320px;">
+                        <option value="TODOS">Todos los locales de votación</option>
+                    </select>
+                </div>
+                <div id="credPrintArea">
                 <p id="credResumen" style="font-size:0.86rem;color:#475569;margin-bottom:0.85rem;"></p>
                 <table style="width:100%;border-collapse:collapse;font-size:0.83rem;">
                     <thead>
@@ -597,6 +606,7 @@
                     </thead>
                     <tbody id="credTableBody"></tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>
@@ -658,7 +668,7 @@
         <span id="toastMsg">Operación completada</span>
     </div>
 <script src="js/auth.js?v=45"></script>
-    <script src="js/usuarios.js?v=39"></script>
+    <script src="js/usuarios.js?v=40"></script>
 
 
 <!-- ════ FOOTER PREMIUM ════ -->

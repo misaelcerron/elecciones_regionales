@@ -35,6 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.getElementById('btnExportCredCsv')?.addEventListener('click', exportarCredencialesCsv);
     document.getElementById('btnPrintCred')?.addEventListener('click', imprimirCredenciales);
+    document.getElementById('credFilterDistrito')?.addEventListener('change', onCredDistritoChange);
+    document.getElementById('credFilterLocal')?.addEventListener('change', renderCredencialesFiltradas);
     const btnCloseCred = document.getElementById('btnCloseCredModal');
     if (btnCloseCred) {
         btnCloseCred.addEventListener('click', () => {
@@ -407,11 +409,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderCredencialesModal(title, resumen, rows) {
         const titleEl = document.getElementById('credModalTitle');
-        const resCred = document.getElementById('credResumen');
-        const tbodyCred = document.getElementById('credTableBody');
         if (titleEl) titleEl.textContent = title;
-        if (resCred) resCred.textContent = resumen;
+        poblarFiltrosCredenciales(rows);
+        renderCredencialesFiltradas(resumen);
+        document.getElementById('credencialesModal')?.classList.add('show');
+    }
+
+    function poblarFiltrosCredenciales(rows) {
+        const selDist = document.getElementById('credFilterDistrito');
+        const selLoc  = document.getElementById('credFilterLocal');
+        if (!selDist || !selLoc) return;
+
+        const distritos = [...new Set(rows.map(r => r.distrito).filter(Boolean))].sort();
+        selDist.innerHTML = '<option value="TODOS">Todos los distritos</option>' +
+            distritos.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
+        actualizarOpcionesLocalesCred();
+    }
+
+    function onCredDistritoChange() {
+        actualizarOpcionesLocalesCred();
+        renderCredencialesFiltradas();
+    }
+
+    function actualizarOpcionesLocalesCred() {
+        const selDist = document.getElementById('credFilterDistrito');
+        const selLoc  = document.getElementById('credFilterLocal');
+        if (!selDist || !selLoc) return;
+        const dist = selDist.value;
+        const locales = [...new Set(
+            lastCredenciales
+                .filter(r => dist === 'TODOS' || r.distrito === dist)
+                .map(r => r.local_votacion)
+                .filter(Boolean)
+        )].sort();
+        selLoc.innerHTML = '<option value="TODOS">Todos los locales de votación</option>' +
+            locales.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+    }
+
+    function obtenerCredencialesFiltradas() {
+        const dist = document.getElementById('credFilterDistrito')?.value || 'TODOS';
+        const loc  = document.getElementById('credFilterLocal')?.value || 'TODOS';
+        return lastCredenciales.filter(r => {
+            if (dist !== 'TODOS' && r.distrito !== dist) return false;
+            if (loc !== 'TODOS' && r.local_votacion !== loc) return false;
+            return true;
+        });
+    }
+
+    function renderCredencialesFiltradas(customResumen) {
+        const rows = obtenerCredencialesFiltradas();
+        const dist = document.getElementById('credFilterDistrito')?.value || 'TODOS';
+        const loc  = document.getElementById('credFilterLocal')?.value || 'TODOS';
+
+        const resCred = document.getElementById('credResumen');
+        if (resCred) {
+            if (typeof customResumen === 'string' && dist === 'TODOS' && loc === 'TODOS') {
+                resCred.textContent = customResumen;
+            } else {
+                const filtroTxt = [
+                    dist !== 'TODOS' ? `Distrito: ${dist}` : null,
+                    loc !== 'TODOS' ? `Local: ${loc}` : null
+                ].filter(Boolean).join(' · ') || 'Todos los distritos y locales';
+                resCred.textContent = `Mostrando ${rows.length} cuenta(s) · ${filtroTxt}`;
+            }
+        }
+
+        const tbodyCred = document.getElementById('credTableBody');
         if (tbodyCred) {
+            if (rows.length === 0) {
+                tbodyCred.innerHTML = '<tr><td colspan="5" style="padding:1.5rem;text-align:center;color:#64748b;">No hay usuarios para el filtro seleccionado.</td></tr>';
+                return;
+            }
             tbodyCred.innerHTML = rows.map(c => {
                 const ubicacion = [c.distrito, c.local_votacion].filter(Boolean).join(' · ') || '—';
                 const nombre = c.personero_nombre || c.nombres_apellidos || (c.rol || 'Sistema');
@@ -427,14 +496,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             }).join('');
         }
-        document.getElementById('credencialesModal')?.classList.add('show');
     }
 
     function exportarCredencialesCsv() {
-        if (!lastCredenciales || lastCredenciales.length === 0) return;
+        const rows = obtenerCredencialesFiltradas();
+        if (!rows || rows.length === 0) return;
         const headers = ['Mesa', 'Distrito', 'Local de Votacion', 'Personero', 'Usuario', 'Contrasena'];
         const lines = [headers.join(';')];
-        lastCredenciales.forEach(c => {
+        rows.forEach(c => {
             const cols = [
                 c.id_mesa || 'Todas',
                 c.distrito || '',
@@ -445,11 +514,19 @@ document.addEventListener('DOMContentLoaded', () => {
             ].map(v => `"${String(v).replace(/"/g, '""')}"`);
             lines.push(cols.join(';'));
         });
+        const dist = document.getElementById('credFilterDistrito')?.value || 'TODOS';
+        const loc  = document.getElementById('credFilterLocal')?.value || 'TODOS';
+        const sufijo = [dist !== 'TODOS' ? dist : null, loc !== 'TODOS' ? loc : null]
+            .filter(Boolean).join('_').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const filename = sufijo
+            ? `reporte_usuarios_${sufijo}.csv`
+            : `reporte_usuarios_personeros_${new Date().toISOString().slice(0, 10)}.csv`;
+
         const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `reporte_usuarios_personeros_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
     }

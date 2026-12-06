@@ -55,7 +55,7 @@ if ($method === 'GET') {
                 LEFT JOIN mesa_sufragio m ON u.id_mesa = m.id_mesa
                 LEFT JOIN local_votacion lv ON m.id_local = lv.id_local
                 LEFT JOIN ubigeo ub ON lv.id_ubigeo = ub.id_ubigeo
-                ORDER BY CAST(IFNULL(u.id_mesa, '999999') AS UNSIGNED) ASC, u.id ASC
+                ORDER BY ub.distrito ASC, lv.nombre_local ASC, CAST(IFNULL(u.id_mesa, '999999') AS UNSIGNED) ASC, u.id ASC
             ";
             $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
             foreach ($rows as &$r) {
