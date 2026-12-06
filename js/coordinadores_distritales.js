@@ -57,6 +57,7 @@
 
         searchInp?.addEventListener('input', renderTabla);
         btnExpCsv?.addEventListener('click', exportarExcel);
+        document.getElementById('btnPrintCoordDist')?.addEventListener('click', imprimirReporte);
         form?.addEventListener('submit', guardarCoordDistrital);
     });
 
@@ -237,6 +238,119 @@
         a.download = `coordinadores_distritales_${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
         URL.revokeObjectURL(url);
+    }
+
+    function imprimirReporte() {
+        const q = (document.getElementById('searchCoordDistrital')?.value || '').trim().toLowerCase();
+        const rows = listaCoordDist.filter(c =>
+            !q ||
+            (c.nombres_apellidos || '').toLowerCase().includes(q) ||
+            (c.dni || '').toLowerCase().includes(q) ||
+            (c.distrito || '').toLowerCase().includes(q)
+        );
+
+        const fechaStr = new Date().toLocaleString('es-PE');
+        const usuario = window.CURRENT_USER?.username || 'Administrador';
+        const filtroTxt = q ? `Filtro aplicado: "${q}"` : 'Todos los distritos';
+        const logoUrl = new URL('img/podemos_peru_logo.jpg', window.location.href).href;
+
+        const filasHtml = rows.length === 0
+            ? '<tr><td colspan="7" style="text-align:center;padding:16px;color:#64748b;">No hay coordinadores distritales para mostrar.</td></tr>'
+            : rows.map((c, i) => {
+                const funcs = (c.funciones || '').split('\n').filter(Boolean);
+                const cumplidas = funcs.filter(f => f.startsWith('✓ ')).length;
+                const funcsHtml = funcs.length > 0
+                    ? funcs.map(f => `<div>${esc(f)}</div>`).join('')
+                    : '<span style="color:#64748b;">Sin funciones registradas</span>';
+                return `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td><strong>${esc(c.distrito)}</strong></td>
+                        <td><strong>${esc(c.nombres_apellidos)}</strong></td>
+                        <td>${esc(c.dni)}</td>
+                        <td>${esc(c.celular || '—')}</td>
+                        <td>
+                            <div style="font-weight:700;color:#15803d;margin-bottom:3px;">${cumplidas}/6 cumplidas</div>
+                            ${funcsHtml}
+                        </td>
+                        <td>${c.total_locales || 0} locales<br>${c.total_mesas || 0} mesas</td>
+                    </tr>
+                `;
+            }).join('');
+
+        const win = window.open('', '_blank', 'width=1024,height=760');
+        win.document.write(`
+            <!DOCTYPE html>
+            <html lang="es">
+            <head>
+                <meta charset="UTF-8">
+                <title>Reporte de Coordinadores Distritales</title>
+                <style>
+                    @page { size: A4 landscape; margin: 14mm; }
+                    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 16px; }
+                    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1d4ed8; padding-bottom: 12px; margin-bottom: 14px; }
+                    .header-left { display: flex; align-items: center; gap: 14px; }
+                    .header-left img { width: 58px; height: 58px; object-fit: contain; border-radius: 10px; border: 1px solid #cbd5e1; }
+                    .title { font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 3px 0; text-transform: uppercase; }
+                    .subtitle { font-size: 12px; color: #334155; margin: 0; font-weight: 600; }
+                    .meta { text-align: right; font-size: 11px; color: #475569; line-height: 1.5; }
+                    .summary { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; font-size: 11px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+                    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+                    th { background: #1e3a8a; color: #ffffff; padding: 7px 8px; text-align: left; font-size: 10px; text-transform: uppercase; }
+                    td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; }
+                    tr:nth-child(even) td { background: #f8fafc; }
+                    .footer-sign { margin-top: 28px; display: flex; justify-content: space-around; text-align: center; font-size: 11px; color: #334155; }
+                    .sign-line { width: 220px; border-top: 1px solid #475569; padding-top: 5px; margin-top: 32px; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <div class="header-left">
+                        <img src="${logoUrl}" alt="Logo">
+                        <div>
+                            <h1 class="title">Reporte Oficial de Coordinadores Distritales</h1>
+                            <p class="subtitle">Elecciones Regionales 2026 · Segunda Vuelta Presidencia Regional · ODPE Pasco</p>
+                        </div>
+                    </div>
+                    <div class="meta">
+                        <div><strong>Fecha de emisión:</strong> ${esc(fechaStr)}</div>
+                        <div><strong>Generado por:</strong> ${esc(usuario)}</div>
+                        <div><strong>Alcance:</strong> ${esc(filtroTxt)}</div>
+                    </div>
+                </div>
+
+                <div class="summary">
+                    <span><strong>Total de Coordinadores Distritales:</strong> ${rows.length}</span>
+                    <span><strong>Organización Política:</strong> Podemos Perú</span>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:32px;text-align:center;">#</th>
+                            <th style="width:110px;">Distrito</th>
+                            <th style="width:180px;">Coordinador Distrital</th>
+                            <th style="width:75px;">DNI</th>
+                            <th style="width:85px;">Celular</th>
+                            <th>Funciones Cumplidas</th>
+                            <th style="width:95px;">Cobertura</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filasHtml}
+                    </tbody>
+                </table>
+
+                <div class="footer-sign">
+                    <div class="sign-line">Responsable de Organización / Informática</div>
+                    <div class="sign-line">Coordinador General · ODPE Pasco</div>
+                </div>
+            </body>
+            </html>
+        `);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 300);
     }
 
     function esc(str) {
