@@ -26,17 +26,34 @@
         if (!btnOpen || !modal) return;
 
         btnOpen.addEventListener('click', () => {
-            modal.classList.add('active');
+            modal.classList.add('open');
+            modal.style.display = 'flex';
             cargarDistritos();
             cargarCoordinadoresDistritales();
         });
 
-        btnClose?.addEventListener('click', () => modal.classList.remove('active'));
-        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+        btnClose?.addEventListener('click', () => {
+            modal.classList.remove('open');
+            modal.style.display = 'none';
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('open');
+                modal.style.display = 'none';
+            }
+        });
 
         btnNew?.addEventListener('click', () => abrirFormCoordDist());
-        btnCancel?.addEventListener('click', () => formModal.classList.remove('active'));
-        formModal?.addEventListener('click', (e) => { if (e.target === formModal) formModal.classList.remove('active'); });
+        btnCancel?.addEventListener('click', () => {
+            formModal.classList.remove('open');
+            formModal.style.display = 'none';
+        });
+        formModal?.addEventListener('click', (e) => {
+            if (e.target === formModal) {
+                formModal.classList.remove('open');
+                formModal.style.display = 'none';
+            }
+        });
 
         searchInp?.addEventListener('input', renderTabla);
         btnExpCsv?.addEventListener('click', exportarExcel);
@@ -123,7 +140,8 @@
         document.getElementById('cdCelular').value = coord ? (coord.celular || '') : '';
         document.getElementById('cdDistrito').value = coord ? coord.distrito : '';
         document.getElementById('cdFunciones').value = (coord && coord.funciones) ? coord.funciones : FUNCIONES_POR_DEFECTO;
-        formModal.classList.add('active');
+        formModal.classList.add('open');
+        formModal.style.display = 'flex';
     }
 
     window.editarCoordDist = function (id) {
@@ -166,7 +184,9 @@
             });
             const json = await res.json();
             if (json.success) {
-                document.getElementById('modalCoordDistritalForm').classList.remove('active');
+                const fm = document.getElementById('modalCoordDistritalForm');
+                fm.classList.remove('open');
+                fm.style.display = 'none';
                 cargarCoordinadoresDistritales();
             } else {
                 alert(json.error || 'Error al guardar');
