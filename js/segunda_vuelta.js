@@ -84,8 +84,8 @@ async function cargarOrganizacionesSegundaVuelta() {
 
 function usarOrganizacionesPorDefecto() {
     orgsSegundaVuelta = [
-        { id_partido: 1, nombre: 'Partido Frente de la Esperanza 2021', siglas: 'FE', simbolo_url: null },
-        { id_partido: 2, nombre: 'Podemos Perú', siglas: 'PP', simbolo_url: 'img/podemos_peru_logo.jpg' }
+        { id_partido: 2, nombre: 'Podemos Perú', siglas: 'PP', simbolo_url: 'img/podemos_peru_logo.jpg' },
+        { id_partido: 1, nombre: 'Partido Frente de la Esperanza 2021', siglas: 'FE', simbolo_url: null }
     ];
 }
 
@@ -239,6 +239,7 @@ async function validarMesa(nro) {
             // Verificar si ya existe acta de Segunda Vuelta
             actaBloqueada = !!m.segunda_vuelta_registrada;
             const alertLock = document.getElementById('alertLockContainer');
+            const esAdmin = ((window.CURRENT_USER?.rol || '').toUpperCase() === 'ADMIN');
 
             if (actaBloqueada && m.acta_data) {
                 const d = m.acta_data;
@@ -255,11 +256,13 @@ async function validarMesa(nro) {
                 }
                 if (window.EvidenciaActas) {
                     window.EvidenciaActas.setExistentes(d.foto_hoja_conteo || null, d.foto_acta || null);
+                    window.EvidenciaActas.setActaRegistrada(true, m.id_mesa, 5, esAdmin);
                 }
                 alertLock.style.display = 'flex';
             } else {
                 if (window.EvidenciaActas) {
                     window.EvidenciaActas.reset();
+                    window.EvidenciaActas.setActaRegistrada(false, m.id_mesa, 5, esAdmin);
                 }
                 alertLock.style.display = 'none';
             }

@@ -78,8 +78,30 @@ $campos = [
     'foto_acta'        => 'acta'
 ];
 
+$esAdmin = (strtoupper($_SESSION['rol'] ?? '') === 'ADMIN');
+
+// Consultar estado actual de fotos para evitar que un DIGITADOR sobrescriba una foto ya subida
+$fotosActuales = ['foto_hoja_conteo' => null, 'foto_acta' => null];
+try {
+    $sqlCur = ($tipo_eleccion === 5)
+        ? "SELECT foto_hoja_conteo, foto_acta FROM acta_electoral WHERE id_mesa = ? AND id_tipo_eleccion = 5 LIMIT 1"
+        : "SELECT foto_hoja_conteo, foto_acta FROM acta_electoral WHERE id_mesa = ? AND id_tipo_eleccion IN (1,2,3,4) LIMIT 1";
+    $stmtCur = $pdo->prepare($sqlCur);
+    $stmtCur->execute([$id_mesa]);
+    $curRow = $stmtCur->fetch();
+    if ($curRow) {
+        $fotosActuales['foto_hoja_conteo'] = $curRow['foto_hoja_conteo'] ?? null;
+        $fotosActuales['foto_acta'] = $curRow['foto_acta'] ?? null;
+    }
+} catch (PDOException $e) {}
+
 foreach ($campos as $field => $tag) {
     if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+        continue;
+    }
+
+    if (!$esAdmin && !empty($fotosActuales[$field])) {
+        $errores[] = "La foto de $tag ya fue subida. Solo el Administrador puede reemplazarla.";
         continue;
     }
 

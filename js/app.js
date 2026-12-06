@@ -402,11 +402,13 @@ async function validarMesa(nro) {
             document.querySelector(`.tab-btn[data-tab="${firstUnlocked}"]`)?.click();
 
             if (window.EvidenciaActas) {
+                const esAdmin = ((window.CURRENT_USER?.rol || '').toUpperCase() === 'ADMIN');
                 if (m.evidencia && (m.evidencia.foto_hoja_conteo || m.evidencia.foto_acta)) {
                     window.EvidenciaActas.setExistentes(m.evidencia.foto_hoja_conteo, m.evidencia.foto_acta);
                 } else {
                     window.EvidenciaActas.reset();
                 }
+                window.EvidenciaActas.setActaRegistrada(lockedTabs.length > 0, m.id_mesa, 1, esAdmin);
             }
 
             validateMath();

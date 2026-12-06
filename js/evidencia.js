@@ -13,6 +13,7 @@
 
     let activeCameraTarget = null;
     let mediaStream = null;
+    let actaContext = { registrada: false, idMesa: null, tipoEleccion: 1, esAdmin: false };
 
     function injectStyles() {
         if (document.getElementById('evidenciaStyles')) return;
@@ -295,8 +296,14 @@
 
                 ${buildSlotHtml('hoja_conteo', '1. Hoja de Conteo')}
                 ${buildSlotHtml('acta', '2. Acta Electoral')}
+
+                <button type="button" id="evBtnSubirPendiente" style="display:none;width:100%;margin-top:0.75rem;padding:0.8rem 1rem;border:none;border-radius:12px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:0.88rem;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(22,163,74,0.25);">
+                    📤 Guardar Documento Faltante
+                </button>
             </div>
         `;
+
+        document.getElementById('evBtnSubirPendiente')?.addEventListener('click', subirPendienteDirecto);
 
         ['hoja_conteo', 'acta'].forEach(key => {
             const fileInput = document.getElementById(`evFile_${key}`);
@@ -363,19 +370,67 @@
         const preview = document.getElementById(`evPreview_${key}`);
         const badge   = document.getElementById(`evBadge_${key}`);
         const btnDel  = document.getElementById(`evBtnDel_${key}`);
+        const btnFile = document.getElementById(`evBtnFile_${key}`);
+        const btnCam  = document.getElementById(`evBtnCam_${key}`);
         if (!preview || !badge || !btnDel) return;
 
         const src = getPreviewSrc(key);
+        const lockedByServer = actaContext.registrada && !actaContext.esAdmin && !!state[key].existingUrl;
+
         if (src) {
             preview.innerHTML = `<img src="${src}" alt="${key}"><span class="evidencia-zoom-pill">🔍 Ampliar</span>`;
             badge.textContent = '✓ Adjunta';
             badge.classList.add('ok');
-            btnDel.style.display = 'inline-flex';
+            btnDel.style.display = lockedByServer ? 'none' : 'inline-flex';
         } else {
             preview.innerHTML = `<span style="font-size:1.75rem;margin-bottom:0.25rem;">🖼️</span><span class="evidencia-empty-text">Toca para tomar o subir foto</span>`;
             badge.textContent = 'Pendiente';
             badge.classList.remove('ok');
             btnDel.style.display = 'none';
+        }
+
+        if (btnFile) btnFile.style.display = lockedByServer ? 'none' : 'inline-flex';
+        if (btnCam)  btnCam.style.display  = lockedByServer ? 'none' : 'inline-flex';
+        actualizarBotonSubirPendiente();
+    }
+
+    function actualizarBotonSubirPendiente() {
+        const btn = document.getElementById('evBtnSubirPendiente');
+        if (!btn) return;
+        const tieneArchivoNuevo = !!(state.hoja_conteo.file || state.acta.file);
+        btn.style.display = (actaContext.registrada && tieneArchivoNuevo) ? 'block' : 'none';
+    }
+
+    async function subirPendienteDirecto() {
+        if (!actaContext.idMesa) return;
+        const btn = document.getElementById('evBtnSubirPendiente');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Subiendo documento...';
+        }
+        try {
+            const res = await subir(actaContext.idMesa, actaContext.tipoEleccion);
+            if (res.success) {
+                if (res.data?.foto_hoja_conteo) {
+                    state.hoja_conteo = { file: null, existingUrl: res.data.foto_hoja_conteo };
+                    actualizarPreview('hoja_conteo');
+                }
+                if (res.data?.foto_acta) {
+                    state.acta = { file: null, existingUrl: res.data.foto_acta };
+                    actualizarPreview('acta');
+                }
+                alert('✅ Documento faltante guardado correctamente.');
+            } else {
+                alert('❌ ' + (res.message || 'No se pudo subir el documento.'));
+            }
+        } catch (e) {
+            alert('❌ Error de red al subir el documento.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '📤 Guardar Documento Faltante';
+            }
+            actualizarBotonSubirPendiente();
         }
     }
 
@@ -461,7 +516,19 @@
         actualizarPreview('acta');
     }
 
+    function setActaRegistrada(registrada, idMesa, tipoEleccion, esAdmin) {
+        actaContext = {
+            registrada: !!registrada,
+            idMesa: idMesa || null,
+            tipoEleccion: tipoEleccion || 1,
+            esAdmin: !!esAdmin
+        };
+        actualizarPreview('hoja_conteo');
+        actualizarPreview('acta');
+    }
+
     function reset() {
+        actaContext = { registrada: false, idMesa: null, tipoEleccion: 1, esAdmin: false };
         limpiarSlot('hoja_conteo');
         limpiarSlot('acta');
     }
@@ -486,6 +553,7 @@
     window.EvidenciaActas = {
         renderPanel,
         setExistentes,
+        setActaRegistrada,
         reset,
         subir
     };

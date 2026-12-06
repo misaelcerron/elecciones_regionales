@@ -43,18 +43,18 @@ switch ($action) {
 function obtenerOrganizacionesSegundaVuelta(PDO $pdo): array {
     $definiciones = [
         [
-            'clave'   => 'frente',
-            'nombre'  => 'Partido Frente de la Esperanza 2021',
-            'siglas'  => 'FE',
-            'like'    => ['%Frente de la Esperanza%', '%Esperanza 2021%'],
-            'fallback_logo' => null
-        ],
-        [
             'clave'   => 'podemos',
             'nombre'  => 'Podemos Perú',
             'siglas'  => 'PP',
             'like'    => ['%Podemos%'],
             'fallback_logo' => 'img/podemos_peru_logo.jpg'
+        ],
+        [
+            'clave'   => 'frente',
+            'nombre'  => 'Partido Frente de la Esperanza 2021',
+            'siglas'  => 'FE',
+            'like'    => ['%Frente de la Esperanza%', '%Esperanza 2021%'],
+            'fallback_logo' => null
         ]
     ];
 
