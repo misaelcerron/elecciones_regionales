@@ -42,6 +42,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (window.CURRENT_USER && window.CURRENT_USER.id_mesa) {
         aplicarMesaAsignadaApp(window.CURRENT_USER.id_mesa);
+    } else {
+        try {
+            const authRes = await fetch('api/check_auth.php?_=' + Date.now());
+            const authJson = await authRes.json();
+            if (authJson && authJson.id_mesa) {
+                window.CURRENT_USER = authJson;
+                aplicarMesaAsignadaApp(authJson.id_mesa);
+            }
+        } catch (e) {}
     }
 });
 
@@ -52,11 +61,16 @@ document.addEventListener('authReady', (e) => {
     }
 });
 
+let mesaAsignadaAppAplicada = false;
 function aplicarMesaAsignadaApp(idMesa) {
-    if (!inputMesa || !idMesa) return;
+    if (!inputMesa || !idMesa || mesaAsignadaAppAplicada) return;
+    mesaAsignadaAppAplicada = true;
     inputMesa.value = idMesa;
     inputMesa.readOnly = true;
+    inputMesa.style.background = '#f0fdf4';
+    inputMesa.style.fontWeight = '800';
     inputMesa.title = 'Mesa asignada a tu usuario de personero';
+    setMesaFeedback('loading', `⏳ Cargando tu mesa asignada (N° ${idMesa})...`);
     validarMesa(idMesa);
 }
 

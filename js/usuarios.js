@@ -364,11 +364,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (resCred) resCred.textContent = data.message + ' Cada personero tiene acceso únicamente a su mesa asignada.';
                 if (tbodyCred) {
                     tbodyCred.innerHTML = (data.credenciales || []).map(c => `
-                        <tr>
-                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;"><strong>${escapeHtml(c.id_mesa)}</strong></td>
-                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;">${escapeHtml(c.nombres_apellidos)}</td>
-                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#1d4ed8;font-weight:700;">${escapeHtml(c.username)}</td>
-                            <td style="padding:0.5rem;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#15803d;font-weight:700;">${escapeHtml(c.password)}</td>
+                        <tr style="color:#0f172a;background:#ffffff;">
+                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#0f172a;"><strong>${escapeHtml(c.id_mesa)}</strong></td>
+                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;color:#1e293b;font-weight:600;">${escapeHtml(c.nombres_apellidos)}</td>
+                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;font-weight:700;">${escapeHtml(c.username)}</td>
+                            <td style="padding:0.6rem;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#15803d;font-weight:700;">${escapeHtml(c.password)}</td>
                         </tr>
                     `).join('');
                 }
