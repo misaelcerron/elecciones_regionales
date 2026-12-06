@@ -112,7 +112,7 @@
             const funcs = (c.funciones || '').split('\n').filter(Boolean);
             const cumplidasCount = funcs.filter(f => f.startsWith('✓ ')).length;
             const badgeCumpl = funcs.length > 0
-                ? `<div style="margin-bottom:4px;"><span style="display:inline-block;padding:0.15rem 0.5rem;border-radius:99px;background:rgba(22,163,74,0.12);color:#15803d;font-weight:800;font-size:0.72rem;">✅ ${cumplidasCount}/5 cumplidas</span></div>`
+                ? `<div style="margin-bottom:4px;"><span style="display:inline-block;padding:0.15rem 0.5rem;border-radius:99px;background:rgba(22,163,74,0.12);color:#15803d;font-weight:800;font-size:0.72rem;">✅ ${cumplidasCount}/6 cumplidas</span></div>`
                 : `<span style="color:#94a3b8;font-size:0.76rem;">Sin registrar</span>`;
             const funcsHtml = funcs.map(f => `<div style="margin-bottom:2px;">${esc(f)}</div>`).join('');
             return `
