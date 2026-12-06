@@ -748,52 +748,59 @@
                 </div>
             </div>
 
-            <!-- Tarjetas de las 2 agrupaciones clasificadas -->
-            <div class="sv-parties-grid" id="svPartidosContainer">
-                <!-- Generado por JS -->
-            </div>
-
-            <!-- Otros votos -->
-            <div class="other-votes-grid">
-                <div class="other-card">
-                    <div class="other-label"><span class="other-dot" style="background:#94a3b8;"></span> Votos en Blanco</div>
-                    <div class="vote-counter">
-                        <button type="button" class="btn-step minus" data-step-target="sv_votos_blancos">−</button>
-                        <input type="number" class="vote-value other-input" id="sv_votos_blancos" value="0" min="0" inputmode="numeric">
-                        <button type="button" class="btn-step plus" data-step-target="sv_votos_blancos">+</button>
-                    </div>
-                </div>
-                <div class="other-card">
-                    <div class="other-label" style="color:var(--err);"><span class="other-dot" style="background:var(--err);"></span> Votos Nulos</div>
-                    <div class="vote-counter">
-                        <button type="button" class="btn-step minus" data-step-target="sv_votos_nulos">−</button>
-                        <input type="number" class="vote-value other-input" id="sv_votos_nulos" value="0" min="0" inputmode="numeric">
-                        <button type="button" class="btn-step plus" data-step-target="sv_votos_nulos">+</button>
-                    </div>
-                </div>
-                <div class="other-card">
-                    <div class="other-label" style="color:var(--warn);"><span class="other-dot" style="background:var(--warn);"></span> Votos Impugnados</div>
-                    <div class="vote-counter">
-                        <button type="button" class="btn-step minus" data-step-target="sv_votos_impugnados">−</button>
-                        <input type="number" class="vote-value other-input" id="sv_votos_impugnados" value="0" min="0" inputmode="numeric">
-                        <button type="button" class="btn-step plus" data-step-target="sv_votos_impugnados">+</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Totales -->
-            <div class="sv-totals-bar">
+            <div class="escrutinio-layout">
                 <div>
-                    <div class="field-label" style="margin-bottom:0.25rem;">Total de Votos Emitidos</div>
-                    <div class="sv-total-emitidos-num" id="svSumVotos">0</div>
-                </div>
-                <div>
-                    <label class="field-label" for="sv_total_votaron" style="display:block;margin-bottom:0.35rem;">Total de Ciudadanos que Votaron</label>
-                    <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
-                        <input type="number" class="field-input total-votaron-input" id="sv_total_votaron" placeholder="0" required min="0" inputmode="numeric" style="max-width:160px;text-align:center;font-size:1.35rem;font-weight:800;padding:0.55rem 0.75rem;">
-                        <button type="button" id="btnSvAutoVotaron" style="display:none;background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.3);color:#1d4ed8;padding:0.45rem 0.85rem;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;">⚡ Usar suma (<span id="btnSvAutoVotaronNum">0</span>)</button>
+                    <!-- Tarjetas de las 2 agrupaciones clasificadas -->
+                    <div class="sv-parties-grid" id="svPartidosContainer">
+                        <!-- Generado por JS -->
+                    </div>
+
+                    <!-- Otros votos -->
+                    <div class="other-votes-grid">
+                        <div class="other-card">
+                            <div class="other-label"><span class="other-dot" style="background:#94a3b8;"></span> Votos en Blanco</div>
+                            <div class="vote-counter">
+                                <button type="button" class="btn-step minus" data-step-target="sv_votos_blancos">−</button>
+                                <input type="number" class="vote-value other-input" id="sv_votos_blancos" value="0" min="0" inputmode="numeric">
+                                <button type="button" class="btn-step plus" data-step-target="sv_votos_blancos">+</button>
+                            </div>
+                        </div>
+                        <div class="other-card">
+                            <div class="other-label" style="color:var(--err);"><span class="other-dot" style="background:var(--err);"></span> Votos Nulos</div>
+                            <div class="vote-counter">
+                                <button type="button" class="btn-step minus" data-step-target="sv_votos_nulos">−</button>
+                                <input type="number" class="vote-value other-input" id="sv_votos_nulos" value="0" min="0" inputmode="numeric">
+                                <button type="button" class="btn-step plus" data-step-target="sv_votos_nulos">+</button>
+                            </div>
+                        </div>
+                        <div class="other-card">
+                            <div class="other-label" style="color:var(--warn);"><span class="other-dot" style="background:var(--warn);"></span> Votos Impugnados</div>
+                            <div class="vote-counter">
+                                <button type="button" class="btn-step minus" data-step-target="sv_votos_impugnados">−</button>
+                                <input type="number" class="vote-value other-input" id="sv_votos_impugnados" value="0" min="0" inputmode="numeric">
+                                <button type="button" class="btn-step plus" data-step-target="sv_votos_impugnados">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Totales -->
+                    <div class="sv-totals-bar">
+                        <div>
+                            <div class="field-label" style="margin-bottom:0.25rem;">Total de Votos Emitidos</div>
+                            <div class="sv-total-emitidos-num" id="svSumVotos">0</div>
+                        </div>
+                        <div>
+                            <label class="field-label" for="sv_total_votaron" style="display:block;margin-bottom:0.35rem;">Total de Ciudadanos que Votaron</label>
+                            <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                                <input type="number" class="field-input total-votaron-input" id="sv_total_votaron" placeholder="0" required min="0" inputmode="numeric" style="max-width:160px;text-align:center;font-size:1.35rem;font-weight:800;padding:0.55rem 0.75rem;">
+                                <button type="button" id="btnSvAutoVotaron" style="display:none;background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.3);color:#1d4ed8;padding:0.45rem 0.85rem;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;">⚡ Usar suma (<span id="btnSvAutoVotaronNum">0</span>)</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Panel lateral de evidencia fotográfica -->
+                <div id="svEvidenciaContainer"></div>
             </div>
         </div>
 
@@ -832,6 +839,7 @@
 </div>
 
 <script src="js/auth.js?v=43"></script>
-<script src="js/segunda_vuelta.js?v=2"></script>
+<script src="js/evidencia.js?v=1"></script>
+<script src="js/segunda_vuelta.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,446 @@
+/* ═══════════════════════════════════════════════════════════════
+   js/evidencia.js — Captura y subida de evidencia fotográfica
+   (Hoja de Conteo y Acta Electoral) para Personeros y Digitadores
+═══════════════════════════════════════════════════════════════ */
+
+(function () {
+    'use strict';
+
+    const state = {
+        hoja_conteo: { file: null, existingUrl: null },
+        acta:        { file: null, existingUrl: null }
+    };
+
+    let activeCameraTarget = null;
+    let mediaStream = null;
+
+    function injectStyles() {
+        if (document.getElementById('evidenciaStyles')) return;
+        const style = document.createElement('style');
+        style.id = 'evidenciaStyles';
+        style.textContent = `
+            .escrutinio-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 320px;
+                gap: 1.25rem;
+                align-items: start;
+            }
+            @media (max-width: 920px) {
+                .escrutinio-layout { grid-template-columns: 1fr; }
+            }
+            .evidencia-panel {
+                background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+                border: 1.5px solid rgba(37, 99, 235, 0.20);
+                border-radius: 18px;
+                padding: 1.15rem;
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+                position: sticky;
+                top: 84px;
+            }
+            .evidencia-header {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                margin-bottom: 0.4rem;
+            }
+            .evidencia-header-icon {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                background: rgba(37, 99, 235, 0.12);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.05rem;
+                flex-shrink: 0;
+            }
+            .evidencia-title {
+                font-size: 0.95rem;
+                font-weight: 800;
+                color: #0f172a;
+                line-height: 1.2;
+            }
+            .evidencia-sub {
+                font-size: 0.76rem;
+                color: #64748b;
+                margin-bottom: 1rem;
+                line-height: 1.4;
+            }
+            .evidencia-slot {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 14px;
+                padding: 0.85rem;
+                margin-bottom: 0.9rem;
+            }
+            .evidencia-slot:last-child { margin-bottom: 0; }
+            .evidencia-slot-label {
+                font-size: 0.75rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #334155;
+                margin-bottom: 0.55rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .evidencia-status-badge {
+                font-size: 0.68rem;
+                font-weight: 700;
+                padding: 0.15rem 0.5rem;
+                border-radius: 99px;
+                background: #f1f5f9;
+                color: #64748b;
+            }
+            .evidencia-status-badge.ok {
+                background: rgba(22, 163, 74, 0.12);
+                color: #15803d;
+            }
+            .evidencia-preview {
+                width: 100%;
+                height: 140px;
+                border-radius: 10px;
+                border: 1.5px dashed #cbd5e1;
+                background: #f8fafc;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                margin-bottom: 0.65rem;
+                cursor: pointer;
+                position: relative;
+                transition: border-color 0.2s;
+            }
+            .evidencia-preview:hover { border-color: #2563eb; }
+            .evidencia-preview img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            .evidencia-empty-text {
+                font-size: 0.76rem;
+                color: #94a3b8;
+                font-weight: 600;
+                text-align: center;
+                padding: 0 0.5rem;
+            }
+            .evidencia-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.45rem;
+            }
+            .ev-btn {
+                padding: 0.48rem 0.6rem;
+                border-radius: 9px;
+                font-size: 0.76rem;
+                font-weight: 700;
+                cursor: pointer;
+                border: 1px solid #cbd5e1;
+                background: #f8fafc;
+                color: #1e293b;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.3rem;
+                transition: all 0.15s ease;
+            }
+            .ev-btn:hover { background: #e2e8f0; }
+            .ev-btn.primary {
+                background: rgba(37, 99, 235, 0.10);
+                border-color: rgba(37, 99, 235, 0.3);
+                color: #1d4ed8;
+            }
+            .ev-btn.primary:hover { background: rgba(37, 99, 235, 0.18); }
+            .ev-btn.danger {
+                color: #dc2626;
+                border-color: rgba(220, 38, 38, 0.25);
+                background: rgba(220, 38, 38, 0.06);
+                grid-column: 1 / -1;
+            }
+            .ev-modal-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.75);
+                backdrop-filter: blur(4px);
+                z-index: 10000;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+            }
+            .ev-modal-backdrop.open { display: flex; }
+            .ev-modal {
+                background: #ffffff;
+                border-radius: 18px;
+                max-width: 560px;
+                width: 100%;
+                padding: 1.25rem;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            }
+            .ev-modal video {
+                width: 100%;
+                border-radius: 12px;
+                background: #000;
+                max-height: 380px;
+                object-fit: cover;
+            }
+            .ev-lightbox-img {
+                width: 100%;
+                max-height: 75vh;
+                object-fit: contain;
+                border-radius: 12px;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function ensureModals() {
+        if (!document.getElementById('evCameraModal')) {
+            const camModal = document.createElement('div');
+            camModal.id = 'evCameraModal';
+            camModal.className = 'ev-modal-backdrop';
+            camModal.innerHTML = `
+                <div class="ev-modal">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                        <strong id="evCameraTitle" style="font-size:1rem;color:#0f172a;">📷 Capturar Foto</strong>
+                        <button type="button" id="evCameraClose" class="ev-btn" style="padding:0.3rem 0.65rem;">✕</button>
+                    </div>
+                    <video id="evCameraVideo" autoplay playsinline></video>
+                    <canvas id="evCameraCanvas" style="display:none;"></canvas>
+                    <div style="display:flex;gap:0.65rem;margin-top:0.9rem;">
+                        <button type="button" id="evCameraSnap" class="ev-btn primary" style="flex:1;padding:0.75rem;font-size:0.9rem;">📸 Tomar Foto</button>
+                        <button type="button" id="evCameraCancel" class="ev-btn" style="padding:0.75rem 1rem;">Cancelar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(camModal);
+
+            document.getElementById('evCameraClose').addEventListener('click', cerrarCamara);
+            document.getElementById('evCameraCancel').addEventListener('click', cerrarCamara);
+            document.getElementById('evCameraSnap').addEventListener('click', capturarDesdeCamara);
+        }
+
+        if (!document.getElementById('evLightboxModal')) {
+            const lbModal = document.createElement('div');
+            lbModal.id = 'evLightboxModal';
+            lbModal.className = 'ev-modal-backdrop';
+            lbModal.innerHTML = `
+                <div class="ev-modal" style="max-width:760px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                        <strong id="evLightboxTitle" style="font-size:0.95rem;color:#0f172a;">Vista Previa</strong>
+                        <button type="button" id="evLightboxClose" class="ev-btn" style="padding:0.3rem 0.65rem;">✕ Cerrar</button>
+                    </div>
+                    <img id="evLightboxImg" class="ev-lightbox-img" src="" alt="Evidencia">
+                </div>
+            `;
+            document.body.appendChild(lbModal);
+            document.getElementById('evLightboxClose').addEventListener('click', () => {
+                lbModal.classList.remove('open');
+            });
+            lbModal.addEventListener('click', (e) => {
+                if (e.target === lbModal) lbModal.classList.remove('open');
+            });
+        }
+    }
+
+    function renderPanel(containerId) {
+        injectStyles();
+        ensureModals();
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        container.innerHTML = `
+            <div class="evidencia-panel">
+                <div class="evidencia-header">
+                    <div class="evidencia-header-icon">📸</div>
+                    <div class="evidencia-title">Evidencia del Personero</div>
+                </div>
+                <p class="evidencia-sub">Toma o adjunta la foto de la <strong>Hoja de Conteo</strong> y del <strong>Acta Electoral</strong> para respaldar los votos ingresados.</p>
+
+                ${buildSlotHtml('hoja_conteo', '1. Hoja de Conteo')}
+                ${buildSlotHtml('acta', '2. Acta Electoral')}
+            </div>
+        `;
+
+        ['hoja_conteo', 'acta'].forEach(key => {
+            const fileInput = document.getElementById(`evFile_${key}`);
+            const btnUpload = document.getElementById(`evBtnFile_${key}`);
+            const btnCam    = document.getElementById(`evBtnCam_${key}`);
+            const btnRemove = document.getElementById(`evBtnDel_${key}`);
+            const preview   = document.getElementById(`evPreview_${key}`);
+
+            btnUpload.addEventListener('click', () => fileInput.click());
+            btnCam.addEventListener('click', () => abrirCamara(key));
+            btnRemove.addEventListener('click', () => limpiarSlot(key));
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                state[key].file = file;
+                state[key].existingUrl = null;
+                actualizarPreview(key);
+            });
+
+            preview.addEventListener('click', () => {
+                const src = getPreviewSrc(key);
+                if (!src) {
+                    fileInput.click();
+                    return;
+                }
+                document.getElementById('evLightboxTitle').textContent = key === 'hoja_conteo' ? 'Foto: Hoja de Conteo' : 'Foto: Acta Electoral';
+                document.getElementById('evLightboxImg').src = src;
+                document.getElementById('evLightboxModal').classList.add('open');
+            });
+        });
+    }
+
+    function buildSlotHtml(key, label) {
+        return `
+            <div class="evidencia-slot">
+                <div class="evidencia-slot-label">
+                    <span>${label}</span>
+                    <span class="evidencia-status-badge" id="evBadge_${key}">Pendiente</span>
+                </div>
+                <div class="evidencia-preview" id="evPreview_${key}">
+                    <span style="font-size:1.75rem;margin-bottom:0.25rem;">🖼️</span>
+                    <span class="evidencia-empty-text">Toca para tomar o subir foto</span>
+                </div>
+                <input type="file" id="evFile_${key}" accept="image/*" capture="environment" style="display:none;">
+                <div class="evidencia-actions">
+                    <button type="button" class="ev-btn primary" id="evBtnFile_${key}">📷 Subir / Foto</button>
+                    <button type="button" class="ev-btn" id="evBtnCam_${key}">🎥 Cámara</button>
+                    <button type="button" class="ev-btn danger" id="evBtnDel_${key}" style="display:none;">🗑️ Quitar foto</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function getPreviewSrc(key) {
+        if (state[key].file) return URL.createObjectURL(state[key].file);
+        if (state[key].existingUrl) return state[key].existingUrl;
+        return null;
+    }
+
+    function actualizarPreview(key) {
+        const preview = document.getElementById(`evPreview_${key}`);
+        const badge   = document.getElementById(`evBadge_${key}`);
+        const btnDel  = document.getElementById(`evBtnDel_${key}`);
+        if (!preview || !badge || !btnDel) return;
+
+        const src = getPreviewSrc(key);
+        if (src) {
+            preview.innerHTML = `<img src="${src}" alt="${key}">`;
+            badge.textContent = '✓ Adjunta';
+            badge.classList.add('ok');
+            btnDel.style.display = 'inline-flex';
+        } else {
+            preview.innerHTML = `<span style="font-size:1.75rem;margin-bottom:0.25rem;">🖼️</span><span class="evidencia-empty-text">Toca para tomar o subir foto</span>`;
+            badge.textContent = 'Pendiente';
+            badge.classList.remove('ok');
+            btnDel.style.display = 'none';
+        }
+    }
+
+    function limpiarSlot(key) {
+        state[key].file = null;
+        state[key].existingUrl = null;
+        const fileInput = document.getElementById(`evFile_${key}`);
+        if (fileInput) fileInput.value = '';
+        actualizarPreview(key);
+    }
+
+    async function abrirCamara(key) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            // Fallback directo al input con capture="environment"
+            document.getElementById(`evFile_${key}`)?.click();
+            return;
+        }
+        activeCameraTarget = key;
+        const modal = document.getElementById('evCameraModal');
+        const video = document.getElementById('evCameraVideo');
+        document.getElementById('evCameraTitle').textContent = key === 'hoja_conteo'
+            ? '📷 Foto de Hoja de Conteo'
+            : '📷 Foto de Acta Electoral';
+
+        try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' },
+                audio: false
+            });
+            video.srcObject = mediaStream;
+            modal.classList.add('open');
+        } catch (err) {
+            // Si el usuario niega o no hay webcam, usar el selector nativo
+            document.getElementById(`evFile_${key}`)?.click();
+        }
+    }
+
+    function cerrarCamara() {
+        const modal = document.getElementById('evCameraModal');
+        if (modal) modal.classList.remove('open');
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+        }
+        activeCameraTarget = null;
+    }
+
+    function capturarDesdeCamara() {
+        if (!activeCameraTarget) return;
+        const video = document.getElementById('evCameraVideo');
+        const canvas = document.getElementById('evCameraCanvas');
+        canvas.width = video.videoWidth || 1280;
+        canvas.height = video.videoHeight || 720;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const targetKey = activeCameraTarget;
+        canvas.toBlob((blob) => {
+            if (blob) {
+                const file = new File([blob], `${targetKey}_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                state[targetKey].file = file;
+                state[targetKey].existingUrl = null;
+                actualizarPreview(targetKey);
+            }
+            cerrarCamara();
+        }, 'image/jpeg', 0.9);
+    }
+
+    function setExistentes(fotoHoja, fotoActa) {
+        state.hoja_conteo = { file: null, existingUrl: fotoHoja || null };
+        state.acta        = { file: null, existingUrl: fotoActa || null };
+        actualizarPreview('hoja_conteo');
+        actualizarPreview('acta');
+    }
+
+    function reset() {
+        limpiarSlot('hoja_conteo');
+        limpiarSlot('acta');
+    }
+
+    async function subir(idMesa, tipoEleccion) {
+        if (!state.hoja_conteo.file && !state.acta.file) {
+            return { success: true, skipped: true };
+        }
+        const fd = new FormData();
+        fd.append('id_mesa', idMesa);
+        fd.append('tipo_eleccion', String(tipoEleccion));
+        if (state.hoja_conteo.file) fd.append('foto_hoja_conteo', state.hoja_conteo.file);
+        if (state.acta.file)        fd.append('foto_acta', state.acta.file);
+
+        const res = await fetch('api/evidencia_acta.php', {
+            method: 'POST',
+            body: fd
+        });
+        return await res.json();
+    }
+
+    window.EvidenciaActas = {
+        renderPanel,
+        setExistentes,
+        reset,
+        subir
+    };
+})();

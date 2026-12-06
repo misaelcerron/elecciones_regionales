@@ -32,6 +32,9 @@ const nombresEleccion = {
 // ─── Init ─────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
     await cargarOrganizaciones();
+    if (window.EvidenciaActas) {
+        window.EvidenciaActas.renderPanel('evidenciaContainer');
+    }
     bindTabs();
     bindMesaLookup();
     bindLimpiarProceso();
@@ -362,6 +365,14 @@ async function validarMesa(nro) {
             const firstUnlocked = [1,2,3,4].find(t => !lockedTabs.includes(t)) || 1;
             document.querySelector(`.tab-btn[data-tab="${firstUnlocked}"]`)?.click();
 
+            if (window.EvidenciaActas) {
+                if (m.evidencia && (m.evidencia.foto_hoja_conteo || m.evidencia.foto_acta)) {
+                    window.EvidenciaActas.setExistentes(m.evidencia.foto_hoja_conteo, m.evidencia.foto_acta);
+                } else {
+                    window.EvidenciaActas.reset();
+                }
+            }
+
             validateMath();
         } else {
             mesaValida = false;
@@ -397,6 +408,7 @@ function resetMesaState() {
     document.querySelectorAll('.total-votaron-input').forEach(inp => {
         inp.value = '';
     });
+    if (window.EvidenciaActas) window.EvidenciaActas.reset();
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -575,6 +587,12 @@ async function handleSubmit(e) {
         const data = await res.json();
         
         if (data.success) {
+            if (window.EvidenciaActas) {
+                const evRes = await window.EvidenciaActas.subir(payload.id_mesa, 1);
+                if (!evRes.success) {
+                    mostrarToast('⚠️ Actas guardadas, pero hubo error con la foto: ' + (evRes.message || ''), 'warning');
+                }
+            }
             mostrarToast('✓ Las 4 actas fueron guardadas', 'success');
             document.getElementById('actaForm').reset();
             document.querySelectorAll('.party-input, .other-input, .total-votaron-input').forEach(inp => {

@@ -198,11 +198,18 @@ function validarMesaSegundaVuelta() {
         }
 
         // Buscar si ya existe acta de Segunda Vuelta (id_tipo_eleccion = 5)
-        $stmtActa = $pdo->prepare(
-            "SELECT id_acta, estado, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados
-             FROM acta_electoral
-             WHERE id_mesa = ? AND id_tipo_eleccion = ?"
-        );
+        $hasFotoCols = false;
+        try {
+            $chkCol = $pdo->query("SHOW COLUMNS FROM acta_electoral LIKE 'foto_hoja_conteo'");
+            $hasFotoCols = ($chkCol->rowCount() > 0);
+        } catch (PDOException $e) {
+            $hasFotoCols = false;
+        }
+
+        $sqlActa = $hasFotoCols
+            ? "SELECT id_acta, estado, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados, foto_hoja_conteo, foto_acta FROM acta_electoral WHERE id_mesa = ? AND id_tipo_eleccion = ?"
+            : "SELECT id_acta, estado, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados FROM acta_electoral WHERE id_mesa = ? AND id_tipo_eleccion = ?";
+        $stmtActa = $pdo->prepare($sqlActa);
         $stmtActa->execute([$id_mesa, TIPO_ELECCION_SEGUNDA_VUELTA]);
         $actaRow = $stmtActa->fetch();
 
@@ -222,6 +229,8 @@ function validarMesaSegundaVuelta() {
                 'votos_blancos'    => (int)$actaRow['votos_blancos'],
                 'votos_nulos'      => (int)$actaRow['votos_nulos'],
                 'votos_impugnados' => (int)$actaRow['votos_impugnados'],
+                'foto_hoja_conteo' => $actaRow['foto_hoja_conteo'] ?? null,
+                'foto_acta'        => $actaRow['foto_acta'] ?? null,
                 'resultados'       => $resPartidos
             ];
         }

@@ -23,6 +23,9 @@ let mesaTimeout = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     await cargarOrganizacionesSegundaVuelta();
+    if (window.EvidenciaActas) {
+        window.EvidenciaActas.renderPanel('svEvidenciaContainer');
+    }
     bindMesaLookup();
     bindInputListeners();
     bindStepButtons();
@@ -216,8 +219,14 @@ async function validarMesa(nro) {
                         if (inp) inp.value = votos;
                     }
                 }
+                if (window.EvidenciaActas) {
+                    window.EvidenciaActas.setExistentes(d.foto_hoja_conteo || null, d.foto_acta || null);
+                }
                 alertLock.style.display = 'flex';
             } else {
+                if (window.EvidenciaActas) {
+                    window.EvidenciaActas.reset();
+                }
                 alertLock.style.display = 'none';
             }
 
@@ -358,6 +367,7 @@ function resetMesaState() {
     });
     const totInp = document.getElementById('sv_total_votaron');
     if (totInp) totInp.value = '';
+    if (window.EvidenciaActas) window.EvidenciaActas.reset();
     setInputsDisabled(false);
 }
 
@@ -397,6 +407,12 @@ async function handleSubmit(e) {
         const data = await res.json();
 
         if (data.success) {
+            if (window.EvidenciaActas) {
+                const evRes = await window.EvidenciaActas.subir(payload.id_mesa, 5);
+                if (!evRes.success) {
+                    mostrarToast('⚠️ Acta guardada, pero hubo error con la foto: ' + (evRes.message || ''), 'warning');
+                }
+            }
             mostrarToast('✓ Acta de Segunda Vuelta guardada correctamente', 'success');
             document.getElementById('segundaVueltaForm').reset();
             inputMesa.value = '';

@@ -72,18 +72,34 @@ try {
 
     if ($mesa) {
         // Buscar qué tipos de elección ya están registrados para esta mesa
-        $sqlActas = "SELECT id_acta, id_tipo_eleccion, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados 
-                     FROM acta_electoral WHERE id_mesa = ?";
+        $hasFotoCols = false;
+        try {
+            $chkCol = $pdo->query("SHOW COLUMNS FROM acta_electoral LIKE 'foto_hoja_conteo'");
+            $hasFotoCols = ($chkCol->rowCount() > 0);
+        } catch (PDOException $e) {
+            $hasFotoCols = false;
+        }
+
+        $sqlActas = $hasFotoCols
+            ? "SELECT id_acta, id_tipo_eleccion, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados, foto_hoja_conteo, foto_acta FROM acta_electoral WHERE id_mesa = ?"
+            : "SELECT id_acta, id_tipo_eleccion, total_ciudadanos_votaron, votos_blancos, votos_nulos, votos_impugnados FROM acta_electoral WHERE id_mesa = ?";
         $stmtActas = $pdo->prepare($sqlActas);
         $stmtActas->execute([$id_mesa]);
         $actasRow = $stmtActas->fetchAll();
 
         $actasData = [];
         $actasRegistradas = [];
+        $evidencia = ['foto_hoja_conteo' => null, 'foto_acta' => null];
         
         foreach ($actasRow as $row) {
             $tipo = (int)$row['id_tipo_eleccion'];
             $actasRegistradas[] = $tipo;
+            if (!empty($row['foto_hoja_conteo']) && !$evidencia['foto_hoja_conteo']) {
+                $evidencia['foto_hoja_conteo'] = $row['foto_hoja_conteo'];
+            }
+            if (!empty($row['foto_acta']) && !$evidencia['foto_acta']) {
+                $evidencia['foto_acta'] = $row['foto_acta'];
+            }
             
             // Fetch resultados para esta acta
             $sqlRes = "SELECT id_partido, cantidad_votos FROM voto_resultado WHERE id_acta = ?";
@@ -103,6 +119,7 @@ try {
 
         $mesa['actas_registradas'] = $actasRegistradas;
         $mesa['actas_data'] = $actasData;
+        $mesa['evidencia'] = $evidencia;
 
         echo json_encode([
             'success' => true,
