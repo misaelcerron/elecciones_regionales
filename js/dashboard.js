@@ -593,6 +593,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // ─────────────────────────────────────────────────────────────
     // INIT
     // ─────────────────────────────────────────────────────────────
+    const urlParams = new URLSearchParams(window.location.search);
+    const tipoParam = urlParams.get('tipo') || (urlParams.get('vivo') === '1' ? '5' : null);
+    if (tipoParam && tipoEleccionSelect) {
+        tipoEleccionSelect.value = tipoParam;
+    }
+
     loadDashboard(tipoEleccionSelect ? tipoEleccionSelect.value : 1)
         .then(() => {
             const dist = distritoFilterSelect ? distritoFilterSelect.value : '';
