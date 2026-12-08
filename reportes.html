@@ -114,7 +114,7 @@
                         <option value="2">Consejero Regional</option>
                         <option value="3">Alcalde Provincial</option>
                         <option value="4">Alcalde Distrital</option>
-                        <option value="5">Segunda Vuelta - Presidencia Regional</option>
+                        <option value="5" selected>Segunda Vuelta - Presidencia Regional</option>
                     </select>
 
                     <select class="select-filter" id="distritoFilterSelect" style="display: none;">
@@ -133,7 +133,19 @@
                     <button type="button" class="btn-logout" id="btnReloadReport" style="color: #1d4ed8; border-color: rgba(96,165,250,0.4); display: flex; align-items: center; gap: 0.35rem;" title="Recargar datos">
                         <span>🔄</span> Actualizar
                     </button>
+                    <button type="button" class="btn-logout" id="btnExportReportExcel" style="color: #15803d; border-color: rgba(22,163,74,0.4); background: rgba(22,163,74,0.08); display: flex; align-items: center; gap: 0.35rem;">
+                        <span>📊</span> Excel
+                    </button>
+                    <button type="button" class="btn-logout" id="btnPrintReportPdf" style="color: #6d28d9; border-color: rgba(124,58,237,0.4); background: rgba(124,58,237,0.08); display: flex; align-items: center; gap: 0.35rem;">
+                        <span>🖨️</span> Imprimir / PDF
+                    </button>
                 </div>
+            </div>
+
+            <!-- Resumen Consolidado Segunda Vuelta -->
+            <div id="svResumenCard" style="display:none; background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid rgba(37,99,235,0.22); border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.15rem;">
+                <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#1d4ed8;margin-bottom:0.65rem;">🏆 Resumen Consolidado — Segunda Vuelta Presidencia Regional</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.75rem;" id="svResumenGrid"></div>
             </div>
 
             <!-- Contenedor de la Tabla Apple Responsive -->
@@ -159,7 +171,7 @@
 
     </div>
 <script src="js/auth.js?v=37"></script>
-    <script src="js/reportes.js?v=19"></script>
+    <script src="js/reportes.js?v=20"></script>
 
 
 <!-- ════ FOOTER PREMIUM ════ -->
