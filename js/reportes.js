@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const reportSearchInput = document.getElementById('reportSearchInput');
     const tipoEleccionSelect = document.getElementById('tipoEleccionSelect');
     const distritoFilterSelect = document.getElementById('distritoFilterSelect');
+    const localFilterSelect = document.getElementById('localFilterSelect');
     const statusFilterSelect = document.getElementById('statusFilterSelect');
     const btnReloadReport = document.getElementById('btnReloadReport');
     const thead = document.getElementById('reportTableHead');
@@ -34,14 +35,19 @@ document.addEventListener('DOMContentLoaded', () => {
     tabStepDistritos.addEventListener('click', () => switchTab('distritos'));
     reportSearchInput.addEventListener('input', renderCurrentTable);
     tipoEleccionSelect.addEventListener('change', () => loadReport(currentTipo));
-    distritoFilterSelect.addEventListener('change', renderCurrentTable);
+    distritoFilterSelect.addEventListener('change', () => {
+        actualizarLocalesDropdown();
+        renderCurrentTable();
+    });
+    localFilterSelect?.addEventListener('change', renderCurrentTable);
     statusFilterSelect.addEventListener('change', renderCurrentTable);
     btnReloadReport.addEventListener('click', () => loadReport(currentTipo));
     document.getElementById('btnExportReportExcel')?.addEventListener('click', exportarReporteExcel);
     document.getElementById('btnPrintReportPdf')?.addEventListener('click', imprimirReportePdf);
 
-    // Mostrar filtro de distrito al inicio (por defecto en mesas)
+    // Mostrar filtro de distrito y local al inicio (por defecto en mesas)
     if (distritoFilterSelect) distritoFilterSelect.style.display = 'inline-block';
+    if (localFilterSelect) localFilterSelect.style.display = 'inline-block';
 
     // Iniciar
     loadReport('mesas');
@@ -56,17 +62,15 @@ document.addEventListener('DOMContentLoaded', () => {
             sectionIcon.textContent = '📋';
             sectionTitleText.textContent = 'Padrón de Mesas y Estado de Actas';
             statusFilterSelect.style.display = 'inline-block';
+            distritoFilterSelect.style.display = 'inline-block';
+            if (localFilterSelect) localFilterSelect.style.display = 'inline-block';
         } else {
             sectionLabelTag.textContent = 'PASO 2 · CONSOLIDADO DISTRITAL';
             sectionIcon.textContent = '🏛️';
             sectionTitleText.textContent = 'Avance del Escrutinio por Distritos';
             statusFilterSelect.style.display = 'none'; // Distritos no tienen estado individual
             distritoFilterSelect.style.display = 'none'; // Distritos no necesitan filtro de distrito adicional
-        }
-
-        // Mostrar filtro de distrito si es reporte de mesas
-        if (tipo === 'mesas') {
-            distritoFilterSelect.style.display = 'inline-block';
+            if (localFilterSelect) localFilterSelect.style.display = 'none';
         }
 
         reportSearchInput.value = '';
@@ -123,6 +127,25 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             distritoFilterSelect.value = 'TODOS';
         }
+        actualizarLocalesDropdown();
+    }
+
+    function actualizarLocalesDropdown() {
+        if (!localFilterSelect) return;
+        const dist = distritoFilterSelect ? distritoFilterSelect.value : 'TODOS';
+        const locales = new Set();
+        rawData.forEach(r => {
+            if ((dist === 'TODOS' || r.distrito === dist) && r.local_votacion) {
+                locales.add(r.local_votacion);
+            }
+        });
+        const cur = localFilterSelect.value;
+        let html = '<option value="TODOS">Todos los locales</option>';
+        Array.from(locales).sort().forEach(l => {
+            html += `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`;
+        });
+        localFilterSelect.innerHTML = html;
+        localFilterSelect.value = locales.has(cur) ? cur : 'TODOS';
     }
 
     function actualizarKpis() {
@@ -218,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderMesasTable(query, statusFilter) {
         const distritoFilter = (distritoFilterSelect && distritoFilterSelect.style.display !== 'none') ? distritoFilterSelect.value : 'TODOS';
+        const localFilter = (localFilterSelect && localFilterSelect.style.display !== 'none') ? localFilterSelect.value : 'TODOS';
         const isSV = String(tipoEleccionSelect?.value) === '5';
 
         thead.innerHTML = isSV ? `
@@ -265,7 +289,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 matchDistrito = row.distrito === distritoFilter;
             }
 
-            return matchQuery && matchStatus && matchDistrito;
+            let matchLocal = true;
+            if (localFilter !== 'TODOS') {
+                matchLocal = row.local_votacion === localFilter;
+            }
+
+            return matchQuery && matchStatus && matchDistrito && matchLocal;
         });
 
         lastFilteredRows = filtrados;

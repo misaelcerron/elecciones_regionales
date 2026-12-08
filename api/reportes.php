@@ -41,27 +41,25 @@ try {
 
     if ($tipo === 'mesas') {
         // Reporte por Mesas
-        $svSelect = ($id_tipo_eleccion === 5) ? ",
-                IFNULL(l.nombre_local, '') as local_votacion,
-                IFNULL(a.votos_blancos, 0) as votos_blancos,
-                IFNULL(a.votos_nulos, 0) as votos_nulos,
-                IFNULL(a.votos_impugnados, 0) as votos_impugnados,
-                IFNULL((SELECT SUM(vr.cantidad_votos) FROM voto_resultado vr INNER JOIN organizacion_politica op ON vr.id_partido = op.id_partido WHERE vr.id_acta = a.id_acta AND UPPER(op.nombre) LIKE '%PODEMOS%'), 0) as votos_podemos,
-                IFNULL((SELECT SUM(vr.cantidad_votos) FROM voto_resultado vr INNER JOIN organizacion_politica op ON vr.id_partido = op.id_partido WHERE vr.id_acta = a.id_acta AND (UPPER(op.nombre) LIKE '%FRENTE DE LA ESPERANZA%' OR UPPER(op.nombre) LIKE '%ESPERANZA 2021%')), 0) as votos_frente" : "";
-
         $sql = "
             SELECT 
                 m.id_mesa, 
                 IFNULL(u.distrito, 'Sin Distrito') as distrito, 
+                IFNULL(l.nombre_local, '') as local_votacion,
                 m.electores_habiles, 
                 IFNULL(a.total_ciudadanos_votaron, 0) as votantes,
+                IFNULL(a.votos_blancos, 0) as votos_blancos,
+                IFNULL(a.votos_nulos, 0) as votos_nulos,
+                IFNULL(a.votos_impugnados, 0) as votos_impugnados,
                 IFNULL(a.estado, 'FALTA ENTREGAR') as estado
-                $svSelect
+                " . ($id_tipo_eleccion === 5 ? ",
+                IFNULL((SELECT SUM(vr.cantidad_votos) FROM voto_resultado vr INNER JOIN organizacion_politica op ON vr.id_partido = op.id_partido WHERE vr.id_acta = a.id_acta AND UPPER(op.nombre) LIKE '%PODEMOS%'), 0) as votos_podemos,
+                IFNULL((SELECT SUM(vr.cantidad_votos) FROM voto_resultado vr INNER JOIN organizacion_politica op ON vr.id_partido = op.id_partido WHERE vr.id_acta = a.id_acta AND (UPPER(op.nombre) LIKE '%FRENTE DE LA ESPERANZA%' OR UPPER(op.nombre) LIKE '%ESPERANZA 2021%')), 0) as votos_frente" : "") . "
             FROM mesa_sufragio m
             LEFT JOIN local_votacion l ON m.id_local = l.id_local
             LEFT JOIN ubigeo u ON l.id_ubigeo = u.id_ubigeo
             LEFT JOIN acta_electoral a ON m.id_mesa = a.id_mesa AND a.id_tipo_eleccion = :tipo_elec
-            ORDER BY u.distrito ASC, m.id_mesa ASC
+            ORDER BY u.distrito ASC, l.nombre_local ASC, CAST(m.id_mesa AS UNSIGNED) ASC
         ";
         $stmt = $pdo->prepare($sql);
         $stmt->execute(['tipo_elec' => $id_tipo_eleccion]);
